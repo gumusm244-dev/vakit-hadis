@@ -1,4 +1,4 @@
-const CACHE_NAME = "vakit-hadis-v5";
+const CACHE_NAME = "vakit-hadis-v7";
 const APP_SHELL = [
   "./",
   "./index.html",

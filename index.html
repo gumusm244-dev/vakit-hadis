@@ -238,6 +238,7 @@
           <div class="flex items-center gap-2">
             <span id="content-badge" class="accent-soft-bg text-[11px] font-semibold px-2.5 py-1 rounded-full">Günün Hadisi</span>
             <span id="hadith-counter" class="text-xs font-medium text-muted tabular-nums">1 / 20</span>
+            <span id="home-downloaded-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">İndirildi ✓</span>
           </div>
           <div class="flex items-center gap-1">
             <button id="fav-btn" type="button" aria-label="Favorilere ekle" class="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 active:scale-90 transition">
@@ -290,12 +291,11 @@
       <div class="space-y-2.5 px-1">
         <h2 class="text-base font-bold">Kilit Ekranı Kartı</h2>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button id="wp-style-dark" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full accent-bg">Zümrüt</button>
-          <button id="wp-style-cream" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Krem</button>
-          <button id="wp-style-hearts" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Kalpli</button>
+          <button id="wp-style-hearts" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full bg-rose-600 text-white">Kalpli</button>
           <button id="wp-style-photo1" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Foto 1</button>
           <button id="wp-style-photo2" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Foto 2</button>
           <button id="wp-style-custom" type="button" class="hidden text-xs font-medium px-2.5 py-1 rounded-full card">Özel</button>
+          <button id="remove-custom-bg-btn" type="button" title="Özel fotoğrafı kaldır" class="hidden text-xs font-medium px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900/50 active:scale-95 transition">Özel Sil ✕</button>
           <label for="custom-bg-input" class="text-xs font-medium px-2.5 py-1 rounded-full subtle-bg cursor-pointer flex items-center gap-1 hover:opacity-85 active:scale-95 transition">
             <span>+ Fotoğraf Ekle</span>
           </label>
@@ -318,7 +318,10 @@
           <p id="wp-hadith-source" class="text-xs tracking-wider mt-4 opacity-80 font-medium"></p>
         </div>
         <div class="text-center pb-1">
-          <span id="wp-number" class="text-[11px] tracking-widest opacity-60">1 / 20</span>
+          <div class="flex items-center justify-center gap-2">
+            <span id="wp-number" class="text-[11px] tracking-widest opacity-60">1 / 20</span>
+            <span id="wp-downloaded-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/85 text-white">İndirildi ✓</span>
+          </div>
         </div>
       </div>
 
@@ -326,6 +329,25 @@
         <button id="wp-prev" type="button" class="flex-1 py-2.5 rounded-xl card text-xs font-semibold active:scale-95 transition">← Önceki</button>
         <button id="wp-download" type="button" class="flex-1 py-2.5 rounded-xl accent-bg text-xs font-semibold active:scale-95 transition">Görsel İndir</button>
         <button id="wp-next" type="button" class="flex-1 py-2.5 rounded-xl card text-xs font-semibold active:scale-95 transition">Sonraki →</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="wp-batch-15-btn" type="button" class="py-2.5 px-3 rounded-xl card text-xs font-semibold hover:opacity-90 active:scale-95 transition">
+          15 Görsel İndir
+        </button>
+        <button id="wp-batch-all-random-btn" type="button" class="py-2.5 px-3 rounded-xl subtle-bg text-xs font-semibold hover:opacity-90 active:scale-95 transition">
+          Karışık Tümünü İndir
+        </button>
+      </div>
+
+      <div id="batch-progress-box" class="hidden card rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span id="batch-progress-text" class="font-semibold">İndiriliyor: 0 / 0</span>
+          <button id="batch-cancel-btn" type="button" class="text-red-600 dark:text-red-400 font-semibold hover:underline">Durdur</button>
+        </div>
+        <div class="w-full h-2 rounded-full subtle-bg overflow-hidden">
+          <div id="batch-progress-bar" class="h-full accent-bg transition-all duration-200" style="width: 0%;"></div>
+        </div>
       </div>
 
       <div class="card rounded-2xl p-4 text-xs leading-relaxed text-muted space-y-1.5">
@@ -382,6 +404,33 @@
       <button id="use-gps-btn" type="button" class="w-full py-2.5 rounded-xl accent-bg text-xs font-semibold flex items-center justify-center gap-2 active:scale-95 transition">
         <span>Konumumu Bir Kez Kullan (GPS)</span>
       </button>
+    </div>
+  </div>
+
+  <!-- Tekrar İndirme Onay Modalı -->
+  <div id="redownload-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card rounded-3xl p-5 w-full max-w-sm space-y-4 shadow-xl">
+      <h3 class="text-base font-bold">Daha Önce İndirildi</h3>
+      <p id="redownload-modal-text" class="text-xs text-muted leading-relaxed">
+        Bu görsel daha önce indirilmiş görünüyor. Yine de tekrar indirilsin mi?
+      </p>
+      <div class="flex items-center gap-2">
+        <button id="redownload-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl subtle-bg text-xs font-semibold">Vazgeç</button>
+        <button id="redownload-confirm-btn" type="button" class="flex-1 py-2.5 rounded-xl accent-bg text-xs font-semibold">Yine de İndir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toplu İndirme Onay Modalı -->
+  <div id="batch-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card rounded-3xl p-5 w-full max-w-sm space-y-4 shadow-xl">
+      <h3 id="batch-modal-title" class="text-base font-bold">Çoklu İndirme</h3>
+      <p id="batch-modal-text" class="text-xs text-muted leading-relaxed"></p>
+      <div class="flex flex-col gap-2">
+        <button id="batch-skip-btn" type="button" class="w-full py-2.5 rounded-xl accent-bg text-xs font-semibold">Sadece İndirilmeyenleri İndir</button>
+        <button id="batch-force-btn" type="button" class="w-full py-2.5 rounded-xl card text-xs font-semibold">Hepsini Yine de İndir</button>
+        <button id="batch-modal-cancel-btn" type="button" class="w-full py-2 rounded-xl subtle-bg text-xs font-medium">Vazgeç</button>
+      </div>
     </div>
   </div>
 
@@ -941,6 +990,7 @@
       customBg: storageGet("vh_custom_bg", ""),
       autoAdvance: storageGet("vh_auto_advance", true),
       favorites: storageGet("vh_favorites", []),
+      downloaded: storageGet("vh_downloaded", []),
       dark: storageGet("vh_dark", false),
       city: storageGet("vh_city", { mode: "city", name: "Izmir", label: "İzmir", note: "Karabağlar / İzmir", lat: null, lng: null }),
       timings: storageGet("vh_timings_cache", null),
@@ -948,11 +998,12 @@
       hadithSound: storageGet("vh_hadith_sound", true),
       welcomeSound: storageGet("vh_welcome_sound", true),
       lastAlertedKey: "",
-      wpStyle: storageGet("vh_wp_style", "dark")
+      wpStyle: storageGet("vh_wp_style", "hearts")
     };
 
     if (state.hadithIndex < 0 || state.hadithIndex >= HADITHS.length) state.hadithIndex = 0;
     if (state.ayahIndex < 0 || state.ayahIndex >= AYAHS.length) state.ayahIndex = 0;
+    if (!["hearts", "photo1", "photo2", "custom"].includes(state.wpStyle)) state.wpStyle = "hearts";
 
     function getActiveList() {
       return state.contentMode === "ayah" ? AYAHS : HADITHS;
@@ -1117,48 +1168,47 @@
       document.getElementById("wp-hadith-text").textContent = `“${item.text}”`;
       document.getElementById("wp-hadith-source").textContent = item.source;
       document.getElementById("wp-number").textContent = `${idx + 1} / ${list.length}`;
+      const isDl = state.downloaded.includes(item.id);
+      const hDlBadge = document.getElementById("home-downloaded-badge");
+      const wDlBadge = document.getElementById("wp-downloaded-badge");
+      if (hDlBadge) hDlBadge.classList.toggle("hidden", !isDl);
+      if (wDlBadge) wDlBadge.classList.toggle("hidden", !isDl);
       renderWallpaperStyle();
     }
 
     function renderWallpaperStyle() {
       const canvas = document.getElementById("wallpaper-canvas");
-      const darkBtn = document.getElementById("wp-style-dark");
-      const creamBtn = document.getElementById("wp-style-cream");
       const heartsBtn = document.getElementById("wp-style-hearts");
       const photo1Btn = document.getElementById("wp-style-photo1");
       const photo2Btn = document.getElementById("wp-style-photo2");
       const customBtn = document.getElementById("wp-style-custom");
+      const removeCustomBtn = document.getElementById("remove-custom-bg-btn");
 
       canvas.classList.remove("wallpaper-pattern", "wallpaper-cream", "wallpaper-hearts", "wallpaper-photo-1", "wallpaper-photo-2");
       canvas.style.backgroundImage = "";
       canvas.style.backgroundSize = "";
       canvas.style.backgroundPosition = "";
 
-      [darkBtn, creamBtn, heartsBtn, photo1Btn, photo2Btn].forEach(b => {
+      [heartsBtn, photo1Btn, photo2Btn].forEach(b => {
         b.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
       });
+
       if (state.customBg) {
         customBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
+        if (removeCustomBtn) removeCustomBtn.classList.remove("hidden");
       } else {
         customBtn.className = "hidden text-xs font-medium px-2.5 py-1 rounded-full card";
+        if (removeCustomBtn) removeCustomBtn.classList.add("hidden");
       }
 
-      if (state.wpStyle === "dark") {
-        canvas.classList.add("wallpaper-pattern");
-        canvas.style.color = "#f4efe4";
-        darkBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
-      } else if (state.wpStyle === "cream") {
-        canvas.classList.add("wallpaper-cream");
-        canvas.style.color = "#1b2a26";
-        creamBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
-      } else if (state.wpStyle === "hearts") {
-        canvas.classList.add("wallpaper-hearts");
-        canvas.style.color = "#5c1324";
-        heartsBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full bg-rose-600 text-white";
-      } else if (state.wpStyle === "photo1") {
+      if (state.wpStyle === "photo1") {
         canvas.classList.add("wallpaper-photo-1");
         canvas.style.color = "#ffffff";
         photo1Btn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
+      } else if (state.wpStyle === "photo2") {
+        canvas.classList.add("wallpaper-photo-2");
+        canvas.style.color = "#ffffff";
+        photo2Btn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
       } else if (state.wpStyle === "custom" && state.customBg) {
         canvas.style.backgroundImage = `linear-gradient(180deg, rgba(10,18,16,0.55) 0%, rgba(10,18,16,0.42) 45%, rgba(10,18,16,0.68) 100%), url("${state.customBg}")`;
         canvas.style.backgroundSize = "cover";
@@ -1166,9 +1216,10 @@
         canvas.style.color = "#ffffff";
         customBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
       } else {
-        canvas.classList.add("wallpaper-photo-2");
-        canvas.style.color = "#ffffff";
-        photo2Btn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
+        state.wpStyle = "hearts";
+        canvas.classList.add("wallpaper-hearts");
+        canvas.style.color = "#5c1324";
+        heartsBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full bg-rose-600 text-white";
       }
     }
 
@@ -1319,145 +1370,249 @@
       }
     }
 
-    function drawHadithOverlayAndSave(ctx, canvas, h, isPhoto) {
-      const fg = (state.wpStyle === "dark" || isPhoto) ? "#ffffff" : (state.wpStyle === "cream" ? "#1b2a26" : "#5c1324");
-      const gold = (state.wpStyle === "dark" || isPhoto) ? "#f3d58d" : (state.wpStyle === "cream" ? "#9c7633" : "#b91c1c");
+    function markDownloaded(id) {
+      if (!state.downloaded.includes(id)) {
+        state.downloaded.push(id);
+        storageSet("vh_downloaded", state.downloaded);
+      }
+      renderHadith();
+    }
 
-      ctx.strokeStyle = (state.wpStyle === "dark" || isPhoto) ? "rgba(255,255,255,0.45)" : (state.wpStyle === "cream" ? "rgba(15,61,50,0.22)" : "rgba(185,28,28,0.28)");
-      ctx.lineWidth = 3;
+    function drawMiniHeartOnCtx(ctx, hx, hy, size, alpha) {
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.scale(size, size);
       ctx.beginPath();
-      ctx.moveTo(470, 740);
-      ctx.lineTo(610, 740);
-      ctx.stroke();
+      ctx.moveTo(0, 0.3);
+      ctx.bezierCurveTo(-0.5, -0.3, -1.2, 0.25, 0, 1.0);
+      ctx.bezierCurveTo(1.2, 0.25, 0.5, -0.3, 0, 0.3);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(220, 38, 38, ${alpha})`;
+      ctx.fill();
+      ctx.restore();
+    }
 
-      if (isPhoto) {
-        ctx.shadowColor = "rgba(0,0,0,0.55)";
-        ctx.shadowBlur = 14;
-      }
+    function renderCardToPngDownload(item, indexInList, totalCount, modeKind, styleName) {
+      return new Promise((resolve) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1920;
+        const ctx = canvas.getContext("2d");
 
-      ctx.fillStyle = fg;
-      ctx.font = "500 54px Georgia, serif";
-      ctx.textAlign = "center";
+        function finish(isPhoto) {
+          const fg = (styleName === "dark" || isPhoto) ? "#ffffff" : (styleName === "cream" ? "#1b2a26" : "#5c1324");
+          const gold = (styleName === "dark" || isPhoto) ? "#f3d58d" : (styleName === "cream" ? "#9c7633" : "#b91c1c");
 
-      const words = `“${h.text}”`.split(" ");
-      const lines = [];
-      let line = "";
-      const maxWidth = 820;
-      for (const word of words) {
-        const test = line ? `${line} ${word}` : word;
-        if (ctx.measureText(test).width > maxWidth) {
-          lines.push(line);
-          line = word;
-        } else {
-          line = test;
+          ctx.strokeStyle = (styleName === "dark" || isPhoto) ? "rgba(255,255,255,0.45)" : (styleName === "cream" ? "rgba(15,61,50,0.22)" : "rgba(185,28,28,0.28)");
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(470, 740);
+          ctx.lineTo(610, 740);
+          ctx.stroke();
+
+          if (isPhoto) {
+            ctx.shadowColor = "rgba(0,0,0,0.55)";
+            ctx.shadowBlur = 14;
+          }
+
+          ctx.fillStyle = fg;
+          ctx.font = "500 54px Georgia, serif";
+          ctx.textAlign = "center";
+
+          const words = `“${item.text}”`.split(" ");
+          const lines = [];
+          let line = "";
+          const maxWidth = 820;
+          for (const word of words) {
+            const test = line ? `${line} ${word}` : word;
+            if (ctx.measureText(test).width > maxWidth) {
+              lines.push(line);
+              line = word;
+            } else {
+              line = test;
+            }
+          }
+          if (line) lines.push(line);
+
+          const lineHeight = 84;
+          let y = 960 - ((lines.length - 1) * lineHeight) / 2;
+          for (const l of lines) {
+            ctx.fillText(l, 540, y);
+            y += lineHeight;
+          }
+
+          ctx.fillStyle = gold;
+          ctx.font = "500 32px Inter, Arial, sans-serif";
+          ctx.fillText(item.source, 540, y + 60);
+
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = (styleName === "dark" || isPhoto) ? "rgba(255,255,255,0.65)" : "rgba(27,42,38,0.45)";
+          ctx.font = "400 28px Inter, Arial, sans-serif";
+          ctx.fillText(`${indexInList + 1} / ${totalCount}`, 540, 1780);
+
+          const prefix = modeKind === "ayah" ? "ayet" : "hadis";
+          const fileName = `${prefix}-${String(indexInList + 1).padStart(2, "0")}.png`;
+          try {
+            const link = document.createElement("a");
+            link.download = fileName;
+            link.href = canvas.toDataURL("image/png");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            markDownloaded(item.id);
+            resolve({ ok: true, fileName });
+          } catch (e) {
+            resolve({ ok: false, fileName });
+          }
         }
+
+        if (styleName === "photo1" || styleName === "photo2" || (styleName === "custom" && state.customBg)) {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+            const sw = canvas.width / scale;
+            const sh = canvas.height / scale;
+            const sx = (img.width - sw) / 2;
+            const sy = (img.height - sh) * 0.35;
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+            const ov = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            ov.addColorStop(0, "rgba(10, 18, 16, 0.55)");
+            ov.addColorStop(0.45, "rgba(10, 18, 16, 0.42)");
+            ov.addColorStop(1, "rgba(10, 18, 16, 0.68)");
+            ctx.fillStyle = ov;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            finish(true);
+          };
+          img.onerror = () => {
+            // Fotoğraf yüklenemezse zümrüt yedek arka planla devam et
+            const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            g.addColorStop(0, "#0b241e");
+            g.addColorStop(1, "#091a16");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            finish(false);
+          };
+          img.src = styleName === "photo1" ? "bg-1.jpg" : (styleName === "photo2" ? "bg-2.jpg" : state.customBg);
+          return;
+        }
+
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, "#fff5f6");
+        grad.addColorStop(1, "#fde2e6");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (true) {
+          let seed = 42 + indexInList * 7;
+          const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+          for (let i = 0; i < 65; i++) {
+            const hx = 45 + rand() * 990;
+            const hy = 50 + rand() * 1820;
+            const size = 10 + rand() * 14;
+            const alpha = 0.14 + rand() * 0.22;
+            drawMiniHeartOnCtx(ctx, hx, hy, size, alpha.toFixed(2));
+          }
+        }
+        finish(false);
+      });
+    }
+
+    async function doSingleDownload(skipConfirm) {
+      const list = getActiveList();
+      const idx = getActiveIndex();
+      const item = list[idx];
+      if (!skipConfirm && state.downloaded.includes(item.id)) {
+        const label = state.contentMode === "ayah" ? "ayet" : "hadis";
+        document.getElementById("redownload-modal-text").textContent =
+          `Bu ${label} (${idx + 1} / ${list.length}) daha önce indirilmiş görünüyor. Yine de tekrar indirilsin mi?`;
+        document.getElementById("redownload-modal").classList.remove("hidden");
+        return;
       }
-      if (line) lines.push(line);
-
-      const lineHeight = 84;
-      let y = 960 - ((lines.length - 1) * lineHeight) / 2;
-      for (const l of lines) {
-        ctx.fillText(l, 540, y);
-        y += lineHeight;
-      }
-
-      ctx.fillStyle = gold;
-      ctx.font = "500 32px Inter, Arial, sans-serif";
-      ctx.fillText(h.source, 540, y + 60);
-
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = (state.wpStyle === "dark" || isPhoto) ? "rgba(255,255,255,0.65)" : "rgba(27,42,38,0.45)";
-      ctx.font = "400 28px Inter, Arial, sans-serif";
-      const _list = getActiveList(); const _idx = getActiveIndex();
-      ctx.fillText(`${_idx + 1} / ${_list.length}`, 540, 1780);
-
-      try {
-        const link = document.createElement("a");
-        const _prefix = state.contentMode === "ayah" ? "ayet" : "hadis";
-        link.download = `${_prefix}-${String(_idx + 1).padStart(2, "0")}.png`;
-        link.href = canvas.toDataURL("image/png");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        showToast(`${_prefix}-${String(_idx + 1).padStart(2, "0")}.png indirildi`);
-      } catch (e) {
-        showToast("Görsel dışa aktarılamadı");
-      }
+      const res = await renderCardToPngDownload(item, idx, list.length, state.contentMode, state.wpStyle);
+      showToast(res.ok ? `${res.fileName} indirildi` : "Görsel dışa aktarılamadı");
     }
 
     function downloadWallpaperPng() {
-      const h = getActiveList()[getActiveIndex()];
-      const canvas = document.createElement("canvas");
-      canvas.width = 1080;
-      canvas.height = 1920;
-      const ctx = canvas.getContext("2d");
+      doSingleDownload(false);
+    }
 
-      if (state.wpStyle === "photo1" || state.wpStyle === "photo2" || (state.wpStyle === "custom" && state.customBg)) {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
-          const sw = canvas.width / scale;
-          const sh = canvas.height / scale;
-          const sx = (img.width - sw) / 2;
-          const sy = (img.height - sh) * 0.35;
-          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    let batchCancelFlag = false;
+    let pendingBatchConfig = null;
 
-          const ov = ctx.createLinearGradient(0, 0, 0, canvas.height);
-          ov.addColorStop(0, "rgba(10, 18, 16, 0.55)");
-          ov.addColorStop(0.45, "rgba(10, 18, 16, 0.42)");
-          ov.addColorStop(1, "rgba(10, 18, 16, 0.68)");
-          ctx.fillStyle = ov;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          drawHadithOverlayAndSave(ctx, canvas, h, true);
-        };
-        img.onerror = () => {
-          showToast("Fotoğraf yüklenemedi");
-        };
-        img.src = state.wpStyle === "photo1" ? "bg-1.jpg" : (state.wpStyle === "photo2" ? "bg-2.jpg" : state.customBg);
+    function getAvailableStyles() {
+      const styles = ["hearts", "photo1", "photo2"];
+      if (state.customBg) styles.push("custom");
+      return styles;
+    }
+
+    async function runBatchDownload(itemsToDownload, randomizeStyles) {
+      batchCancelFlag = false;
+      const box = document.getElementById("batch-progress-box");
+      const textEl = document.getElementById("batch-progress-text");
+      const barEl = document.getElementById("batch-progress-bar");
+      box.classList.remove("hidden");
+      const styles = getAvailableStyles();
+      const total = itemsToDownload.length;
+
+      let done = 0;
+      for (let i = 0; i < total; i++) {
+        if (batchCancelFlag) {
+          showToast(`Durduruldu (${done} / ${total} indirildi)`);
+          break;
+        }
+        const entry = itemsToDownload[i];
+        const chosenStyle = randomizeStyles
+          ? styles[Math.floor(Math.random() * styles.length)]
+          : state.wpStyle;
+
+        textEl.textContent = `İndiriliyor: ${i + 1} / ${total}`;
+        barEl.style.width = `${Math.round(((i + 1) / total) * 100)}%`;
+
+        await renderCardToPngDownload(entry.item, entry.idx, entry.totalCount, entry.modeKind, chosenStyle);
+        done++;
+        await new Promise(r => setTimeout(r, 320));
+      }
+
+      if (!batchCancelFlag) {
+        showToast(`${done} görsel indirildi ✓`);
+      }
+      setTimeout(() => {
+        box.classList.add("hidden");
+        barEl.style.width = "0%";
+      }, 1500);
+    }
+
+    function requestBatch(count, randomizeStyles, titleLabel) {
+      const list = getActiveList();
+      const startIdx = count >= list.length ? 0 : getActiveIndex();
+      const entries = [];
+      for (let k = 0; k < Math.min(count, list.length); k++) {
+        const idx = (startIdx + k) % list.length;
+        entries.push({ item: list[idx], idx, totalCount: list.length, modeKind: state.contentMode });
+      }
+      const alreadyCount = entries.filter(e => state.downloaded.includes(e.item.id)).length;
+      const notDownloadedEntries = entries.filter(e => !state.downloaded.includes(e.item.id));
+
+      if (alreadyCount === 0 && count <= 15) {
+        runBatchDownload(entries, randomizeStyles);
         return;
       }
 
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      if (state.wpStyle === "dark") {
-        grad.addColorStop(0, "#0b241e");
-        grad.addColorStop(0.5, "#11362d");
-        grad.addColorStop(1, "#091a16");
-      } else if (state.wpStyle === "cream") {
-        grad.addColorStop(0, "#f7f3eb");
-        grad.addColorStop(1, "#ece4d5");
+      pendingBatchConfig = { entries, notDownloadedEntries, randomizeStyles };
+      document.getElementById("batch-modal-title").textContent = titleLabel;
+      const skipBtn = document.getElementById("batch-skip-btn");
+      if (notDownloadedEntries.length === 0) {
+        document.getElementById("batch-modal-text").textContent =
+          `Seçilen ${entries.length} görselin tamamı zaten indirilmiş. Yine de hepsini tekrar indirmek ister misin?`;
+        skipBtn.classList.add("hidden");
       } else {
-        grad.addColorStop(0, "#fff5f6");
-        grad.addColorStop(1, "#fde2e6");
+        document.getElementById("batch-modal-text").textContent =
+          `Toplam ${entries.length} görsel seçildi (${alreadyCount} tanesi daha önce indirildi). Hangisini indirelim?`;
+        skipBtn.textContent = `Sadece İndirilmeyenleri İndir (${notDownloadedEntries.length})`;
+        skipBtn.classList.remove("hidden");
       }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      if (state.wpStyle === "hearts") {
-        function drawMiniHeart(hx, hy, size, alpha) {
-          ctx.save();
-          ctx.translate(hx, hy);
-          ctx.scale(size, size);
-          ctx.beginPath();
-          ctx.moveTo(0, 0.3);
-          ctx.bezierCurveTo(-0.5, -0.3, -1.2, 0.25, 0, 1.0);
-          ctx.bezierCurveTo(1.2, 0.25, 0.5, -0.3, 0, 0.3);
-          ctx.closePath();
-          ctx.fillStyle = `rgba(220, 38, 38, ${alpha})`;
-          ctx.fill();
-          ctx.restore();
-        }
-        let seed = 42;
-        const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-        for (let i = 0; i < 65; i++) {
-          const hx = 45 + rand() * 990;
-          const hy = 50 + rand() * 1820;
-          const size = 10 + rand() * 14;
-          const alpha = 0.14 + rand() * 0.22;
-          drawMiniHeart(hx, hy, size, alpha.toFixed(2));
-        }
-      }
-
-      drawHadithOverlayAndSave(ctx, canvas, h, false);
+      document.getElementById("batch-modal").classList.remove("hidden");
     }
 
     function switchTab(tab) {
@@ -1505,8 +1660,6 @@
     document.getElementById("wp-next").addEventListener("click", () => stepHadith(1));
 
     document.getElementById("open-wallpaper-btn").addEventListener("click", () => switchTab("wallpaper"));
-    document.getElementById("wp-style-dark").addEventListener("click", () => { state.wpStyle = "dark"; storageSet("vh_wp_style", "dark"); renderWallpaperStyle(); });
-    document.getElementById("wp-style-cream").addEventListener("click", () => { state.wpStyle = "cream"; storageSet("vh_wp_style", "cream"); renderWallpaperStyle(); });
     document.getElementById("wp-style-hearts").addEventListener("click", () => { state.wpStyle = "hearts"; storageSet("vh_wp_style", "hearts"); renderWallpaperStyle(); });
     document.getElementById("wp-style-photo1").addEventListener("click", () => { state.wpStyle = "photo1"; storageSet("vh_wp_style", "photo1"); renderWallpaperStyle(); });
     document.getElementById("wp-style-photo2").addEventListener("click", () => { state.wpStyle = "photo2"; storageSet("vh_wp_style", "photo2"); renderWallpaperStyle(); });
@@ -1521,6 +1674,64 @@
     document.getElementById("mode-ayah-btn").addEventListener("click", () => setContentMode("ayah"));
     document.getElementById("wp-mode-hadith").addEventListener("click", () => setContentMode("hadith"));
     document.getElementById("wp-mode-ayah").addEventListener("click", () => setContentMode("ayah"));
+
+    document.getElementById("remove-custom-bg-btn").addEventListener("click", () => {
+      state.customBg = "";
+      storageSet("vh_custom_bg", "");
+      if (state.wpStyle === "custom") {
+        state.wpStyle = "hearts";
+        storageSet("vh_wp_style", "hearts");
+      }
+      renderWallpaperStyle();
+      showToast("Özel fotoğraf kaldırıldı");
+    });
+
+    document.getElementById("redownload-cancel-btn").addEventListener("click", () => {
+      document.getElementById("redownload-modal").classList.add("hidden");
+    });
+    document.getElementById("redownload-confirm-btn").addEventListener("click", () => {
+      document.getElementById("redownload-modal").classList.add("hidden");
+      doSingleDownload(true);
+    });
+    document.getElementById("redownload-modal").addEventListener("click", (e) => {
+      if (e.target.id === "redownload-modal") e.target.classList.add("hidden");
+    });
+
+    document.getElementById("wp-batch-15-btn").addEventListener("click", () => {
+      requestBatch(15, false, "15 Görsel Toplu İndirme");
+    });
+    document.getElementById("wp-batch-all-random-btn").addEventListener("click", () => {
+      const list = getActiveList();
+      const label = state.contentMode === "ayah" ? "100 Ayet Karışık İndirme" : "20 Hadis Karışık İndirme";
+      requestBatch(list.length, true, label);
+    });
+    document.getElementById("batch-cancel-btn").addEventListener("click", () => {
+      batchCancelFlag = true;
+    });
+    document.getElementById("batch-modal-cancel-btn").addEventListener("click", () => {
+      document.getElementById("batch-modal").classList.add("hidden");
+      pendingBatchConfig = null;
+    });
+    document.getElementById("batch-skip-btn").addEventListener("click", () => {
+      document.getElementById("batch-modal").classList.add("hidden");
+      if (pendingBatchConfig && pendingBatchConfig.notDownloadedEntries.length > 0) {
+        runBatchDownload(pendingBatchConfig.notDownloadedEntries, pendingBatchConfig.randomizeStyles);
+      }
+      pendingBatchConfig = null;
+    });
+    document.getElementById("batch-force-btn").addEventListener("click", () => {
+      document.getElementById("batch-modal").classList.add("hidden");
+      if (pendingBatchConfig) {
+        runBatchDownload(pendingBatchConfig.entries, pendingBatchConfig.randomizeStyles);
+      }
+      pendingBatchConfig = null;
+    });
+    document.getElementById("batch-modal").addEventListener("click", (e) => {
+      if (e.target.id === "batch-modal") {
+        e.target.classList.add("hidden");
+        pendingBatchConfig = null;
+      }
+    });
 
     document.getElementById("custom-bg-input").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
