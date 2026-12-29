@@ -70,6 +70,13 @@
         radial-gradient(circle at 85% 75%, rgba(15, 61, 50, 0.10) 0%, transparent 50%),
         linear-gradient(160deg, #f7f3eb 0%, #ece4d5 100%);
     }
+    .wallpaper-hearts {
+      background-color: #fff2f4;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath fill='%23dc2626' fill-opacity='0.22' d='M16 18c0-2.8 2.2-5 5-5 1.8 0 3.4 1 4.2 2.4.8-1.4 2.4-2.4 4.2-2.4 2.8 0 5 2.2 5 5 0 4.6-9.2 10-9.2 10S16 22.6 16 18z'/%3E%3Cpath fill='%23e11d48' fill-opacity='0.16' d='M44 46c0-2 1.6-3.6 3.6-3.6 1.3 0 2.5.7 3 1.7.6-1 1.7-1.7 3-1.7 2 0 3.6 1.6 3.6 3.6 0 3.3-6.6 7.2-6.6 7.2S44 49.3 44 46z'/%3E%3Cpath fill='%23b91c1c' fill-opacity='0.14' d='M6 48c0-1.6 1.3-2.9 2.9-2.9 1 0 2 .6 2.4 1.4.4-.8 1.4-1.4 2.4-1.4 1.6 0 2.9 1.3 2.9 2.9 0 2.7-5.3 5.8-5.3 5.8S6 50.7 6 48z'/%3E%3C/svg%3E"),
+        linear-gradient(160deg, #fff5f6 0%, #fde2e6 100%);
+      background-size: 64px 64px, cover;
+    }
     .tab-btn.active {
       background-color: var(--accent);
       color: #ffffff;
@@ -165,6 +172,37 @@
         <p id="prayer-error" class="hidden text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 rounded-xl px-3 py-2 mt-3"></p>
       </section>
 
+      <!-- Ses ve 20 dk Kala Uyarı Kartı -->
+      <section class="card rounded-3xl p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl accent-soft-bg flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-xs font-semibold">Ses &amp; Hatırlatma</h3>
+              <p class="text-[11px] text-muted">Uygulama açıkken 20 dk kala yumuşak ses çalar</p>
+            </div>
+          </div>
+          <button id="test-sound-btn" type="button" class="px-3 py-1.5 rounded-xl accent-bg text-[11px] font-semibold shrink-0 active:scale-95 transition">
+            Sesi Dene
+          </button>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-custom text-xs text-muted gap-3">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input id="alert-20m-toggle" type="checkbox" class="accent-emerald-700 w-4 h-4 rounded" />
+            <span>20 dk kala uyar</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input id="hadith-sound-toggle" type="checkbox" class="accent-emerald-700 w-4 h-4 rounded" />
+            <span>Hadis geçiş sesi</span>
+          </label>
+        </div>
+      </section>
+
       <!-- Sıralı Hadis Kartı -->
       <section class="card rounded-3xl p-5 shadow-sm">
         <div class="flex items-center justify-between mb-3">
@@ -225,6 +263,7 @@
         <div class="flex items-center gap-1.5">
           <button id="wp-style-dark" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full accent-bg">Zümrüt</button>
           <button id="wp-style-cream" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Krem</button>
+          <button id="wp-style-hearts" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Kalpli</button>
         </div>
       </div>
 
@@ -359,7 +398,10 @@
       dark: storageGet("vh_dark", false),
       city: storageGet("vh_city", { mode: "city", name: "Izmir", label: "İzmir", note: "Karabağlar / İzmir", lat: null, lng: null }),
       timings: storageGet("vh_timings_cache", null),
-      wpStyle: "dark"
+      alert20m: storageGet("vh_alert_20m", true),
+      hadithSound: storageGet("vh_hadith_sound", true),
+      lastAlertedKey: "",
+      wpStyle: storageGet("vh_wp_style", "dark")
     };
 
     if (state.hadithIndex < 0 || state.hadithIndex >= HADITHS.length) state.hadithIndex = 0;
@@ -380,6 +422,46 @@
 
     let countdownTimer = null;
     let toastTimer = null;
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playChime(type = "soft") {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = type === "alert"
+        ? [
+            { f: 523.25, t: 0.0, d: 0.55, g: 0.14 },
+            { f: 659.25, t: 0.28, d: 0.65, g: 0.14 },
+            { f: 783.99, t: 0.56, d: 1.0, g: 0.16 },
+            { f: 1046.5, t: 0.92, d: 1.25, g: 0.12 }
+          ]
+        : [
+            { f: 587.33, t: 0.0, d: 0.28, g: 0.06 },
+            { f: 783.99, t: 0.12, d: 0.42, g: 0.05 }
+          ];
+
+      for (const n of notes) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type === "alert" ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        gain.gain.setValueAtTime(0.0001, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(n.g, now + n.t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.t);
+        osc.stop(now + n.t + n.d + 0.05);
+      }
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -439,18 +521,24 @@
       const canvas = document.getElementById("wallpaper-canvas");
       const darkBtn = document.getElementById("wp-style-dark");
       const creamBtn = document.getElementById("wp-style-cream");
+      const heartsBtn = document.getElementById("wp-style-hearts");
+      canvas.classList.remove("wallpaper-pattern", "wallpaper-cream", "wallpaper-hearts");
+      darkBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
+      creamBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
+      heartsBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
+
       if (state.wpStyle === "dark") {
         canvas.classList.add("wallpaper-pattern");
-        canvas.classList.remove("wallpaper-cream");
         canvas.style.color = "#f4efe4";
         darkBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
-        creamBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
-      } else {
-        canvas.classList.remove("wallpaper-pattern");
+      } else if (state.wpStyle === "cream") {
         canvas.classList.add("wallpaper-cream");
         canvas.style.color = "#1b2a26";
         creamBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
-        darkBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
+      } else {
+        canvas.classList.add("wallpaper-hearts");
+        canvas.style.color = "#5c1324";
+        heartsBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full bg-rose-600 text-white";
       }
     }
 
@@ -550,6 +638,14 @@
           document.getElementById("next-prayer-name").textContent = nextInfo.label;
           document.getElementById("next-prayer-time").textContent = nextInfo.time;
           document.getElementById("countdown").textContent = formatDuration(nextInfo.diffSecs);
+          if (state.alert20m && nextInfo.diffSecs <= 1200 && nextInfo.diffSecs >= 1190) {
+            const alertKey = `${new Date().toDateString()}-${nextInfo.key}`;
+            if (state.lastAlertedKey !== alertKey) {
+              state.lastAlertedKey = alertKey;
+              playChime("alert");
+              showToast(`${nextInfo.label} vaktine 20 dakika kaldı`);
+            }
+          }
         }
         renderDate();
       }, 1000);
@@ -604,17 +700,45 @@
         grad.addColorStop(0, "#0b241e");
         grad.addColorStop(0.5, "#11362d");
         grad.addColorStop(1, "#091a16");
-      } else {
+      } else if (state.wpStyle === "cream") {
         grad.addColorStop(0, "#f7f3eb");
         grad.addColorStop(1, "#ece4d5");
+      } else {
+        grad.addColorStop(0, "#fff5f6");
+        grad.addColorStop(1, "#fde2e6");
       }
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const fg = state.wpStyle === "dark" ? "#f4efe4" : "#1b2a26";
-      const gold = state.wpStyle === "dark" ? "#d4b068" : "#9c7633";
+      if (state.wpStyle === "hearts") {
+        function drawMiniHeart(hx, hy, size, alpha) {
+          ctx.save();
+          ctx.translate(hx, hy);
+          ctx.scale(size, size);
+          ctx.beginPath();
+          ctx.moveTo(0, 0.3);
+          ctx.bezierCurveTo(-0.5, -0.3, -1.2, 0.25, 0, 1.0);
+          ctx.bezierCurveTo(1.2, 0.25, 0.5, -0.3, 0, 0.3);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(220, 38, 38, ${alpha})`;
+          ctx.fill();
+          ctx.restore();
+        }
+        let seed = 42;
+        const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+        for (let i = 0; i < 65; i++) {
+          const hx = 45 + rand() * 990;
+          const hy = 50 + rand() * 1820;
+          const size = 10 + rand() * 14;
+          const alpha = 0.14 + rand() * 0.22;
+          drawMiniHeart(hx, hy, size, alpha.toFixed(2));
+        }
+      }
 
-      ctx.strokeStyle = state.wpStyle === "dark" ? "rgba(212,176,104,0.35)" : "rgba(15,61,50,0.22)";
+      const fg = state.wpStyle === "dark" ? "#f4efe4" : (state.wpStyle === "cream" ? "#1b2a26" : "#5c1324");
+      const gold = state.wpStyle === "dark" ? "#d4b068" : (state.wpStyle === "cream" ? "#9c7633" : "#b91c1c");
+
+      ctx.strokeStyle = state.wpStyle === "dark" ? "rgba(212,176,104,0.35)" : (state.wpStyle === "cream" ? "rgba(15,61,50,0.22)" : "rgba(185,28,28,0.28)");
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(470, 740);
@@ -692,6 +816,7 @@
       state.hadithIndex = (state.hadithIndex + delta + HADITHS.length) % HADITHS.length;
       storageSet("vh_index", state.hadithIndex);
       renderHadith();
+      if (state.hadithSound) playChime("soft");
     }
 
     document.getElementById("prev-hadith").addEventListener("click", () => stepHadith(-1));
@@ -700,8 +825,31 @@
     document.getElementById("wp-next").addEventListener("click", () => stepHadith(1));
 
     document.getElementById("open-wallpaper-btn").addEventListener("click", () => switchTab("wallpaper"));
-    document.getElementById("wp-style-dark").addEventListener("click", () => { state.wpStyle = "dark"; renderWallpaperStyle(); });
-    document.getElementById("wp-style-cream").addEventListener("click", () => { state.wpStyle = "cream"; renderWallpaperStyle(); });
+    document.getElementById("wp-style-dark").addEventListener("click", () => { state.wpStyle = "dark"; storageSet("vh_wp_style", "dark"); renderWallpaperStyle(); });
+    document.getElementById("wp-style-cream").addEventListener("click", () => { state.wpStyle = "cream"; storageSet("vh_wp_style", "cream"); renderWallpaperStyle(); });
+    document.getElementById("wp-style-hearts").addEventListener("click", () => { state.wpStyle = "hearts"; storageSet("vh_wp_style", "hearts"); renderWallpaperStyle(); });
+
+    document.getElementById("test-sound-btn").addEventListener("click", () => {
+      playChime("alert");
+      showToast("Hatırlatma sesi çalıyor");
+    });
+
+    const alert20mToggle = document.getElementById("alert-20m-toggle");
+    alert20mToggle.checked = state.alert20m;
+    alert20mToggle.addEventListener("change", (e) => {
+      state.alert20m = e.target.checked;
+      storageSet("vh_alert_20m", state.alert20m);
+      showToast(state.alert20m ? "20 dk kala sesli uyarı açık" : "20 dk kala uyarı kapatıldı");
+    });
+
+    const hadithSoundToggle = document.getElementById("hadith-sound-toggle");
+    hadithSoundToggle.checked = state.hadithSound;
+    hadithSoundToggle.addEventListener("change", (e) => {
+      state.hadithSound = e.target.checked;
+      storageSet("vh_hadith_sound", state.hadithSound);
+      if (state.hadithSound) playChime("soft");
+      showToast(state.hadithSound ? "Hadis geçiş sesi açık" : "Hadis geçiş sesi kapalı");
+    });
     document.getElementById("wp-download").addEventListener("click", downloadWallpaperPng);
 
     const autoToggle = document.getElementById("auto-advance-toggle");
