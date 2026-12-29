@@ -228,9 +228,15 @@
 
       <!-- Sıralı Hadis Kartı -->
       <section class="card rounded-3xl p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
+        <!-- Hadis / Kur'an Ayetleri Seçici -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl subtle-bg mb-3.5">
+          <button id="mode-hadith-btn" type="button" class="py-1.5 rounded-xl text-xs font-semibold accent-bg transition">Hadisler (20)</button>
+          <button id="mode-ayah-btn" type="button" class="py-1.5 rounded-xl text-xs font-semibold text-muted transition">Kur'an Ayetleri (100)</button>
+        </div>
+
+        <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-2">
-            <span class="accent-soft-bg text-[11px] font-semibold px-2.5 py-1 rounded-full">Günün Hadisi</span>
+            <span id="content-badge" class="accent-soft-bg text-[11px] font-semibold px-2.5 py-1 rounded-full">Günün Hadisi</span>
             <span id="hadith-counter" class="text-xs font-medium text-muted tabular-nums">1 / 20</span>
           </div>
           <div class="flex items-center gap-1">
@@ -289,6 +295,15 @@
           <button id="wp-style-hearts" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Kalpli</button>
           <button id="wp-style-photo1" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Foto 1</button>
           <button id="wp-style-photo2" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Foto 2</button>
+          <button id="wp-style-custom" type="button" class="hidden text-xs font-medium px-2.5 py-1 rounded-full card">Özel</button>
+          <label for="custom-bg-input" class="text-xs font-medium px-2.5 py-1 rounded-full subtle-bg cursor-pointer flex items-center gap-1 hover:opacity-85 active:scale-95 transition">
+            <span>+ Fotoğraf Ekle</span>
+          </label>
+          <input id="custom-bg-input" type="file" accept="image/*" class="hidden" />
+        </div>
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl subtle-bg">
+          <button id="wp-mode-hadith" type="button" class="py-1.5 rounded-xl text-xs font-semibold accent-bg transition">Hadisler (20)</button>
+          <button id="wp-mode-ayah" type="button" class="py-1.5 rounded-xl text-xs font-semibold text-muted transition">Kur'an Ayetleri (100)</button>
         </div>
       </div>
 
@@ -386,7 +401,7 @@
       { id: 9, text: "Allah'a ve ahiret gününe iman eden, ya hayır söylesin ya da sussun.", source: "Sahîh-i Buhârî, Edeb, 31" },
       { id: 10, text: "İman, yetmiş küsur şubedir; hayâ da imandan bir şubedir.", source: "Sahîh-i Müslim, Îmân, 58" },
       { id: 11, text: "Gerçek zenginlik mal çokluğu değil, gönül zenginliğidir.", source: "Sahîh-i Buhârî, Rikâk, 15" },
-      { id: 12, text: "Zorlukla beraber mutlaka bir kolaylık vardır.", source: "İnşirah Suresi, 5–6 (Hatırlatma)" },
+      { id: 12, text: "Sabır, ilk sarsıntı anında gösterilendir.", source: "Sahîh-i Buhârî, Cenâiz, 32" },
       { id: 13, text: "Birbirinize buğzetmeyiniz, birbirinize haset etmeyiniz, birbirinize sırt çevirmeyiniz; ey Allah'ın kulları, kardeş olunuz.", source: "Sahîh-i Buhârî, Edeb, 57" },
       { id: 14, text: "Mü'minin işi ne hayret vericidir! Her hâli onun için hayırdır. Sevinçli bir durumla karşılaşırsa şükreder; bu onun için hayırdır. Sıkıntıya uğrarsa sabreder; bu da onun için hayırdır.", source: "Sahîh-i Müslim, Zühd, 64" },
       { id: 15, text: "İnsanların en hayırlısı, insanlara en faydalı olanıdır.", source: "Taberânî, el-Mu'cemü'l-Evsat, 5787" },
@@ -396,6 +411,509 @@
       { id: 19, text: "Allah sizin dış görünüşlerinize ve mallarınıza bakmaz; fakat kalplerinize ve amellerinize bakar.", source: "Sahîh-i Müslim, Birr, 34" },
       { id: 20, text: "Kalbinde zerre kadar kibir bulunan kimse cennete giremez.", source: "Sahîh-i Müslim, Îmân, 147" }
     ];
+
+    const AYAHS = [
+      {
+            "id": 101,
+            "text": "Şüphesiz güçlükle beraber bir kolaylık vardır.",
+            "source": "İnşirah Suresi, 5"
+      },
+      {
+            "id": 102,
+            "text": "Gerçekten, güçlükle beraber bir kolaylık vardır.",
+            "source": "İnşirah Suresi, 6"
+      },
+      {
+            "id": 103,
+            "text": "Allah, hiçbir kimseye gücünün yeteceğinden fazlasını yüklemez.",
+            "source": "Bakara Suresi, 286"
+      },
+      {
+            "id": 104,
+            "text": "Bilesiniz ki, kalpler ancak Allah'ı anmakla huzur bulur.",
+            "source": "Ra'd Suresi, 28"
+      },
+      {
+            "id": 105,
+            "text": "Beni anın ki ben de sizi anayım. Bana şükredin, nankörlük etmeyin.",
+            "source": "Bakara Suresi, 152"
+      },
+      {
+            "id": 106,
+            "text": "Rabbin seni terk etmedi ve sana darılmadı.",
+            "source": "Duhâ Suresi, 3"
+      },
+      {
+            "id": 107,
+            "text": "Elbette senin için ahiret, dünyadan daha hayırlıdır.",
+            "source": "Duhâ Suresi, 4"
+      },
+      {
+            "id": 108,
+            "text": "Rabbin sana ileride (istediğini) verecek ve sen hoşnut olacaksın.",
+            "source": "Duhâ Suresi, 5"
+      },
+      {
+            "id": 109,
+            "text": "Biz insana şah damarından daha yakınız.",
+            "source": "Kâf Suresi, 16"
+      },
+      {
+            "id": 110,
+            "text": "Nerede olursanız olun, O sizinle beraberdir.",
+            "source": "Hadîd Suresi, 4"
+      },
+      {
+            "id": 111,
+            "text": "Üzülme! Şüphesiz Allah bizimle beraberdir.",
+            "source": "Tevbe Suresi, 40"
+      },
+      {
+            "id": 112,
+            "text": "Gevşemeyin, hüzünlenmeyin. Eğer inanıyorsanız üstün olan sizsiniz.",
+            "source": "Âl-i İmrân Suresi, 139"
+      },
+      {
+            "id": 113,
+            "text": "Allah'ın rahmetinden ümit kesmeyin.",
+            "source": "Zümer Suresi, 53"
+      },
+      {
+            "id": 114,
+            "text": "Rahmetim her şeyi kuşatmıştır.",
+            "source": "A'râf Suresi, 156"
+      },
+      {
+            "id": 115,
+            "text": "Sabredin! Çünkü Allah sabredenlerle beraberdir.",
+            "source": "Enfâl Suresi, 46"
+      },
+      {
+            "id": 116,
+            "text": "Ey iman edenler! Sabır ve namazla Allah'tan yardım dileyin.",
+            "source": "Bakara Suresi, 153"
+      },
+      {
+            "id": 117,
+            "text": "Bana dua edin, size karşılık vereyim.",
+            "source": "Mü'min (Ğâfir) Suresi, 60"
+      },
+      {
+            "id": 118,
+            "text": "Kullarım sana beni sorarlarsa, şüphesiz ben çok yakınım; dua edenin duasını kabul ederim.",
+            "source": "Bakara Suresi, 186"
+      },
+      {
+            "id": 119,
+            "text": "İnsan için ancak çalıştığının karşılığı vardır.",
+            "source": "Necm Suresi, 39"
+      },
+      {
+            "id": 120,
+            "text": "Şüphesiz onun çalışması ileride görülecektir.",
+            "source": "Necm Suresi, 40"
+      },
+      {
+            "id": 121,
+            "text": "Kim Allah'a tevekkül ederse, O kendisine yeter.",
+            "source": "Talâk Suresi, 3"
+      },
+      {
+            "id": 122,
+            "text": "Allah bize yeter; O ne güzel vekildir.",
+            "source": "Âl-i İmrân Suresi, 173"
+      },
+      {
+            "id": 123,
+            "text": "Ben işimi Allah'a havale ediyorum. Şüphesiz Allah, kullarını hakkıyla görendir.",
+            "source": "Mü'min (Ğâfir) Suresi, 44"
+      },
+      {
+            "id": 124,
+            "text": "Bazen hoşlanmadığınız bir şey sizin için hayırlı olabilir.",
+            "source": "Bakara Suresi, 216"
+      },
+      {
+            "id": 125,
+            "text": "İyiliğin karşılığı iyilikten başka bir şey midir?",
+            "source": "Rahmân Suresi, 60"
+      },
+      {
+            "id": 126,
+            "text": "Şüphesiz iyilikler kötülükleri giderir.",
+            "source": "Hûd Suresi, 114"
+      },
+      {
+            "id": 127,
+            "text": "Kim zerre miktarı hayır yapmışsa onu görür.",
+            "source": "Zilzâl Suresi, 7"
+      },
+      {
+            "id": 128,
+            "text": "Kim de zerre miktarı şer yapmışsa onu görür.",
+            "source": "Zilzâl Suresi, 8"
+      },
+      {
+            "id": 129,
+            "text": "Kullarıma söyle, sözün en güzelini söylesinler.",
+            "source": "İsrâ Suresi, 53"
+      },
+      {
+            "id": 130,
+            "text": "İyilikle kötülük bir olmaz. Kötülüğü en güzel bir şekilde sav.",
+            "source": "Fussilet Suresi, 34"
+      },
+      {
+            "id": 131,
+            "text": "Yeryüzünde böbürlenerek yürüme!",
+            "source": "İsrâ Suresi, 37"
+      },
+      {
+            "id": 132,
+            "text": "İnsanlara karşı yüzünü ekşitme ve yeryüzünde kibirle yürüme.",
+            "source": "Lokmân Suresi, 18"
+      },
+      {
+            "id": 133,
+            "text": "Yürüyüşünde tabii ol, sesini alçalt.",
+            "source": "Lokmân Suresi, 19"
+      },
+      {
+            "id": 134,
+            "text": "Rabbim! İlmimi artır.",
+            "source": "Tâhâ Suresi, 114"
+      },
+      {
+            "id": 135,
+            "text": "Rabbim! Göğsüme genişlik ver ve işimi kolaylaştır.",
+            "source": "Tâhâ Suresi, 25–26"
+      },
+      {
+            "id": 136,
+            "text": "Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver.",
+            "source": "Bakara Suresi, 201"
+      },
+      {
+            "id": 137,
+            "text": "Rabbimiz! Bizi hidayete erdirdikten sonra kalplerimizi eğriltme.",
+            "source": "Âl-i İmrân Suresi, 8"
+      },
+      {
+            "id": 138,
+            "text": "Rabbimiz! Üzerimize sabır yağdır ve ayaklarımızı sabit kıl.",
+            "source": "Bakara Suresi, 250"
+      },
+      {
+            "id": 139,
+            "text": "Rabbim! Beni ve soyumdan gelecekleri namazı dosdoğru kılanlardan eyle.",
+            "source": "İbrâhîm Suresi, 40"
+      },
+      {
+            "id": 140,
+            "text": "Rabbim! Bana tarafından temiz bir nesil bağışla; şüphesiz sen duayı işitensin.",
+            "source": "Âl-i İmrân Suresi, 38"
+      },
+      {
+            "id": 141,
+            "text": "O'nun rızasını dileyerek birbirine merhamet eden kalpler ne güzeldir.",
+            "source": "Rûm Suresi, 21 (Anlamı)"
+      },
+      {
+            "id": 142,
+            "text": "O sizin için kendilerinden huzur bulasınız diye eşler yarattı ve aranızda sevgi ve merhamet var etti.",
+            "source": "Rûm Suresi, 21"
+      },
+      {
+            "id": 143,
+            "text": "Şüphesiz Allah adaleti, iyilik yapmayı ve yakınlara yardım etmeyi emreder.",
+            "source": "Nahl Suresi, 90"
+      },
+      {
+            "id": 144,
+            "text": "Eğer şükrederseniz, elbette size (nimetimi) artırırım.",
+            "source": "İbrâhîm Suresi, 7"
+      },
+      {
+            "id": 145,
+            "text": "Allah'ın nimetlerini sayacak olsanız sayamazsınız.",
+            "source": "İbrâhîm Suresi, 34"
+      },
+      {
+            "id": 146,
+            "text": "Her nefis ölümü tadacaktır.",
+            "source": "Âl-i İmrân Suresi, 185"
+      },
+      {
+            "id": 147,
+            "text": "Biz Allah'a aidiz ve O'na döneceğiz.",
+            "source": "Bakara Suresi, 156"
+      },
+      {
+            "id": 148,
+            "text": "Allah göklerin ve yerin nurudur.",
+            "source": "Nûr Suresi, 35"
+      },
+      {
+            "id": 149,
+            "text": "O, gökleri ve yeri yoktan var edendir. Bir işe hükmetti mi ona sadece 'Ol' der; o da hemen olur.",
+            "source": "Bakara Suresi, 117"
+      },
+      {
+            "id": 150,
+            "text": "Sizin ilahınız tek bir ilahtır. O'ndan başka ilah yoktur. O Rahmân'dır, Rahîm'dir.",
+            "source": "Bakara Suresi, 163"
+      },
+      {
+            "id": 151,
+            "text": "O, ilk ve sondur; zâhir ve bâtındır. O, her şeyi hakkıyla bilendir.",
+            "source": "Hadîd Suresi, 3"
+      },
+      {
+            "id": 152,
+            "text": "Mülk O'nundur, hamd O'nadır; O her şeye kadirdir.",
+            "source": "Teğâbün Suresi, 1"
+      },
+      {
+            "id": 153,
+            "text": "Göklerde ve yerde ne varsa hepsi Allah'ı tespih eder.",
+            "source": "Haşr Suresi, 24"
+      },
+      {
+            "id": 154,
+            "text": "Hiç bilenlerle bilmeyenler bir olur mu?",
+            "source": "Zümer Suresi, 9"
+      },
+      {
+            "id": 155,
+            "text": "Oku! Yaratan Rabbinin adıyla oku.",
+            "source": "Alak Suresi, 1"
+      },
+      {
+            "id": 156,
+            "text": "İnsana bilmediğini öğreten O'dur.",
+            "source": "Alak Suresi, 5"
+      },
+      {
+            "id": 157,
+            "text": "Allah, dilediğini güzel bir şekilde rızıklandırır.",
+            "source": "Bakara Suresi, 212"
+      },
+      {
+            "id": 158,
+            "text": "Yeryüzünde hiçbir canlı yoktur ki rızkı Allah'a ait olmasın.",
+            "source": "Hûd Suresi, 6"
+      },
+      {
+            "id": 159,
+            "text": "Göklerin ve yerin hazineleri Allah'ındır.",
+            "source": "Münâfikûn Suresi, 7"
+      },
+      {
+            "id": 160,
+            "text": "Gerçekten müminler birbirine kardeştir.",
+            "source": "Hucurât Suresi, 10"
+      },
+      {
+            "id": 161,
+            "text": "Birbirinizin ayıbını araştırmayın, bir kısmınız diğerini arkasından çekiştirmesin.",
+            "source": "Hucurât Suresi, 12"
+      },
+      {
+            "id": 162,
+            "text": "Allah katında en değerliniz, O'na karşı en çok sakınanınızdır.",
+            "source": "Hucurât Suresi, 13"
+      },
+      {
+            "id": 163,
+            "text": "Andolsun zamana ki insan gerçekten ziyandadır.",
+            "source": "Asr Suresi, 1–2"
+      },
+      {
+            "id": 164,
+            "text": "Ancak iman edip salih amel işleyenler, birbirlerine hakkı ve sabrı tavsiye edenler müstesna.",
+            "source": "Asr Suresi, 3"
+      },
+      {
+            "id": 165,
+            "text": "Şüphesiz namaz hayâsızlıktan ve kötülükten alıkoyar.",
+            "source": "Ankebût Suresi, 45"
+      },
+      {
+            "id": 166,
+            "text": "Secde et ve (Rabbine) yaklaş!",
+            "source": "Alak Suresi, 19"
+      },
+      {
+            "id": 167,
+            "text": "İyilik ve takva üzere yardımlaşın.",
+            "source": "Mâide Suresi, 2"
+      },
+      {
+            "id": 168,
+            "text": "Ana babaya iyilik edin.",
+            "source": "İsrâ Suresi, 23"
+      },
+      {
+            "id": 169,
+            "text": "Onlara 'öf' bile deme ve onları azarlama; onlara güzel söz söyle.",
+            "source": "İsrâ Suresi, 23"
+      },
+      {
+            "id": 170,
+            "text": "Rabbim! Küçüklüğümde beni nasıl büyütüp yetiştirdilerse sen de onlara öyle merhamet et.",
+            "source": "İsrâ Suresi, 24"
+      },
+      {
+            "id": 171,
+            "text": "Söz verdiğiniz zaman sözünüzü yerine getirin.",
+            "source": "Nahl Suresi, 91"
+      },
+      {
+            "id": 172,
+            "text": "Emanetleri ehline verin.",
+            "source": "Nisâ Suresi, 58"
+      },
+      {
+            "id": 173,
+            "text": "Ölçü ve tartıda hile yapmayın; doğru tartın.",
+            "source": "Rahmân Suresi, 9"
+      },
+      {
+            "id": 174,
+            "text": "Affetsinler ve hoş görsünler. Allah'ın sizi bağışlamasını istemez misiniz?",
+            "source": "Nûr Suresi, 22"
+      },
+      {
+            "id": 175,
+            "text": "Onlar öfkelerini yutanlar ve insanları affedenlerdir. Allah iyilik yapanları sever.",
+            "source": "Âl-i İmrân Suresi, 134"
+      },
+      {
+            "id": 176,
+            "text": "Allah sabredenleri sever.",
+            "source": "Âl-i İmrân Suresi, 146"
+      },
+      {
+            "id": 177,
+            "text": "Allah tevekkül edenleri sever.",
+            "source": "Âl-i İmrân Suresi, 159"
+      },
+      {
+            "id": 178,
+            "text": "Allah temizlenenleri sever.",
+            "source": "Bakara Suresi, 222"
+      },
+      {
+            "id": 179,
+            "text": "Allah adaletli davrananları sever.",
+            "source": "Mâide Suresi, 42"
+      },
+      {
+            "id": 180,
+            "text": "Bir işi bitirdiğinde hemen başka bir işe koyul ve yalnız Rabbine yönel.",
+            "source": "İnşirah Suresi, 7–8"
+      },
+      {
+            "id": 181,
+            "text": "Dünya hayatı ancak bir oyun ve eğlenceden ibarettir. Ahiret yurdu ise daha hayırlıdır.",
+            "source": "En'âm Suresi, 32"
+      },
+      {
+            "id": 182,
+            "text": "Rabbim! Beni tek başıma bırakma; sen vârislerin en hayırlısısın.",
+            "source": "Enbiyâ Suresi, 89"
+      },
+      {
+            "id": 183,
+            "text": "Senden başka ilah yoktur. Seni tenzih ederim. Gerçekten ben zalimlerden oldum.",
+            "source": "Enbiyâ Suresi, 87"
+      },
+      {
+            "id": 184,
+            "text": "Beni yaratan ve bana doğru yolu gösteren O'dur.",
+            "source": "Şuarâ Suresi, 78"
+      },
+      {
+            "id": 185,
+            "text": "Hastalandığım zaman bana şifa veren O'dur.",
+            "source": "Şuarâ Suresi, 80"
+      },
+      {
+            "id": 186,
+            "text": "Sizi yeryüzünde halifeler kılan O'dur.",
+            "source": "En'âm Suresi, 165"
+      },
+      {
+            "id": 187,
+            "text": "Yalnız sana ibadet eder ve yalnız senden yardım dileriz.",
+            "source": "Fâtiha Suresi, 5"
+      },
+      {
+            "id": 188,
+            "text": "Bizi dosdoğru yola ilet.",
+            "source": "Fâtiha Suresi, 6"
+      },
+      {
+            "id": 189,
+            "text": "De ki: O Allah birdir. Allah Samed'dir (her şey O'na muhtaçtır).",
+            "source": "İhlâs Suresi, 1–2"
+      },
+      {
+            "id": 190,
+            "text": "O, doğurmamış ve doğrulmamıştır. Hiçbir şey O'na denk değildir.",
+            "source": "İhlâs Suresi, 3–4"
+      },
+      {
+            "id": 191,
+            "text": "Şüphesiz Allah, çok bağışlayan ve çok merhamet edendir.",
+            "source": "Bakara Suresi, 173"
+      },
+      {
+            "id": 192,
+            "text": "Biz seni ancak âlemlere rahmet olarak gönderdik.",
+            "source": "Enbiyâ Suresi, 107"
+      },
+      {
+            "id": 193,
+            "text": "Şüphesiz sen yüce bir ahlâk üzeresin.",
+            "source": "Kalem Suresi, 4"
+      },
+      {
+            "id": 194,
+            "text": "Allah'ın boyasıyla (boyanın). Allah'ın boyasından daha güzel kim boya vurabilir?",
+            "source": "Bakara Suresi, 138"
+      },
+      {
+            "id": 195,
+            "text": "Güzel bir söz, kökü sağlam, dalları göğe uzanan güzel bir ağaç gibidir.",
+            "source": "İbrâhîm Suresi, 24"
+      },
+      {
+            "id": 196,
+            "text": "Geceleyin bir süre uyanık kalıp teheccüd namazı kıl; umulur ki Rabbin seni övülmüş bir makama ulaştırır.",
+            "source": "İsrâ Suresi, 79"
+      },
+      {
+            "id": 197,
+            "text": "Rabbim! Gireceğim yere doğrulukla girmemi ve çıkacağım yerden doğrulukla çıkmamı sağla.",
+            "source": "İsrâ Suresi, 80"
+      },
+      {
+            "id": 198,
+            "text": "Karanlıklardan aydınlığa çıkarmak için size merhamet eden O'dur.",
+            "source": "Ahzâb Suresi, 43"
+      },
+      {
+            "id": 199,
+            "text": "Biz Kur'an'ı müminler için bir şifa ve rahmet olarak indiririz.",
+            "source": "İsrâ Suresi, 82"
+      },
+      {
+            "id": 200,
+            "text": "Rabbimiz! Bizi doğru yola ilettiğin için hamd olsun.",
+            "source": "A'râf Suresi, 43"
+      }
+];
 
     const PRAYER_KEYS = [
       { key: "Fajr", label: "İmsak" },
@@ -417,7 +935,10 @@
     }
 
     const state = {
+      contentMode: storageGet("vh_mode", "hadith"),
       hadithIndex: storageGet("vh_index", 0),
+      ayahIndex: storageGet("vh_ayah_index", 0),
+      customBg: storageGet("vh_custom_bg", ""),
       autoAdvance: storageGet("vh_auto_advance", true),
       favorites: storageGet("vh_favorites", []),
       dark: storageGet("vh_dark", false),
@@ -431,14 +952,31 @@
     };
 
     if (state.hadithIndex < 0 || state.hadithIndex >= HADITHS.length) state.hadithIndex = 0;
+    if (state.ayahIndex < 0 || state.ayahIndex >= AYAHS.length) state.ayahIndex = 0;
+
+    function getActiveList() {
+      return state.contentMode === "ayah" ? AYAHS : HADITHS;
+    }
+    function getActiveIndex() {
+      return state.contentMode === "ayah" ? state.ayahIndex : state.hadithIndex;
+    }
+    function setActiveIndex(idx) {
+      if (state.contentMode === "ayah") {
+        state.ayahIndex = idx;
+        storageSet("vh_ayah_index", idx);
+      } else {
+        state.hadithIndex = idx;
+        storageSet("vh_index", idx);
+      }
+    }
 
     if (state.autoAdvance) {
       const hasVisited = sessionStorage ? sessionStorage.getItem("vh_session_seen") : null;
       if (!hasVisited) {
         const prev = storageGet("vh_has_opened_once", false);
         if (prev) {
-          state.hadithIndex = (state.hadithIndex + 1) % HADITHS.length;
-          storageSet("vh_index", state.hadithIndex);
+          const list = getActiveList();
+          setActiveIndex((getActiveIndex() + 1) % list.length);
         } else {
           storageSet("vh_has_opened_once", true);
         }
@@ -534,13 +1072,39 @@
       document.getElementById("wp-clock-time").textContent = `${h}:${m}`;
     }
 
-    function renderHadith() {
-      const h = HADITHS[state.hadithIndex];
-      document.getElementById("hadith-text").textContent = `“${h.text}”`;
-      document.getElementById("hadith-source").textContent = h.source;
-      document.getElementById("hadith-counter").textContent = `${state.hadithIndex + 1} / ${HADITHS.length}`;
+    function renderModeButtons() {
+      const isAyah = state.contentMode === "ayah";
+      const mh = document.getElementById("mode-hadith-btn");
+      const ma = document.getElementById("mode-ayah-btn");
+      const wh = document.getElementById("wp-mode-hadith");
+      const wa = document.getElementById("wp-mode-ayah");
+      const badge = document.getElementById("content-badge");
 
-      const isFav = state.favorites.includes(h.id);
+      [mh, wh].forEach(b => {
+        if (!b) return;
+        b.className = isAyah
+          ? "py-1.5 rounded-xl text-xs font-semibold text-muted transition"
+          : "py-1.5 rounded-xl text-xs font-semibold accent-bg transition";
+      });
+      [ma, wa].forEach(b => {
+        if (!b) return;
+        b.className = isAyah
+          ? "py-1.5 rounded-xl text-xs font-semibold accent-bg transition"
+          : "py-1.5 rounded-xl text-xs font-semibold text-muted transition";
+      });
+      if (badge) badge.textContent = isAyah ? "Günün Ayeti" : "Günün Hadisi";
+    }
+
+    function renderHadith() {
+      renderModeButtons();
+      const list = getActiveList();
+      const idx = getActiveIndex();
+      const item = list[idx];
+      document.getElementById("hadith-text").textContent = `“${item.text}”`;
+      document.getElementById("hadith-source").textContent = item.source;
+      document.getElementById("hadith-counter").textContent = `${idx + 1} / ${list.length}`;
+
+      const isFav = state.favorites.includes(item.id);
       const favIcon = document.getElementById("fav-icon");
       if (isFav) {
         favIcon.setAttribute("fill", "#d94f4f");
@@ -550,9 +1114,9 @@
         favIcon.setAttribute("stroke", "currentColor");
       }
 
-      document.getElementById("wp-hadith-text").textContent = `“${h.text}”`;
-      document.getElementById("wp-hadith-source").textContent = h.source;
-      document.getElementById("wp-number").textContent = `${state.hadithIndex + 1} / ${HADITHS.length}`;
+      document.getElementById("wp-hadith-text").textContent = `“${item.text}”`;
+      document.getElementById("wp-hadith-source").textContent = item.source;
+      document.getElementById("wp-number").textContent = `${idx + 1} / ${list.length}`;
       renderWallpaperStyle();
     }
 
@@ -563,10 +1127,21 @@
       const heartsBtn = document.getElementById("wp-style-hearts");
       const photo1Btn = document.getElementById("wp-style-photo1");
       const photo2Btn = document.getElementById("wp-style-photo2");
+      const customBtn = document.getElementById("wp-style-custom");
+
       canvas.classList.remove("wallpaper-pattern", "wallpaper-cream", "wallpaper-hearts", "wallpaper-photo-1", "wallpaper-photo-2");
+      canvas.style.backgroundImage = "";
+      canvas.style.backgroundSize = "";
+      canvas.style.backgroundPosition = "";
+
       [darkBtn, creamBtn, heartsBtn, photo1Btn, photo2Btn].forEach(b => {
         b.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
       });
+      if (state.customBg) {
+        customBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
+      } else {
+        customBtn.className = "hidden text-xs font-medium px-2.5 py-1 rounded-full card";
+      }
 
       if (state.wpStyle === "dark") {
         canvas.classList.add("wallpaper-pattern");
@@ -584,6 +1159,12 @@
         canvas.classList.add("wallpaper-photo-1");
         canvas.style.color = "#ffffff";
         photo1Btn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
+      } else if (state.wpStyle === "custom" && state.customBg) {
+        canvas.style.backgroundImage = `linear-gradient(180deg, rgba(10,18,16,0.55) 0%, rgba(10,18,16,0.42) 45%, rgba(10,18,16,0.68) 100%), url("${state.customBg}")`;
+        canvas.style.backgroundSize = "cover";
+        canvas.style.backgroundPosition = "center 35%";
+        canvas.style.color = "#ffffff";
+        customBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
       } else {
         canvas.classList.add("wallpaper-photo-2");
         canvas.style.color = "#ffffff";
@@ -594,7 +1175,8 @@
     function renderFavorites() {
       const list = document.getElementById("favorites-list");
       const badge = document.getElementById("fav-count-badge");
-      const favItems = HADITHS.filter(h => state.favorites.includes(h.id));
+      const allItems = [...HADITHS.map(x => ({...x, kind: "Hadis"})), ...AYAHS.map(x => ({...x, kind: "Ayet"}))];
+      const favItems = allItems.filter(h => state.favorites.includes(h.id));
       badge.textContent = `${favItems.length} kayıt`;
       if (favItems.length === 0) {
         list.innerHTML = `<div class="card rounded-3xl p-6 text-center text-sm text-muted">Henüz favoriye eklenmiş hadis yok. Ana sayfadaki kalp simgesine dokunarak kaydedebilirsin.</div>`;
@@ -604,7 +1186,7 @@
         <article class="card rounded-3xl p-5 space-y-2.5 shadow-xs">
           <p class="font-serif-quote text-[15px] leading-relaxed">“${h.text}”</p>
           <div class="flex items-center justify-between pt-1">
-            <span class="text-xs font-medium text-gold">${h.source}</span>
+            <span class="text-xs font-medium text-gold">${h.kind} · ${h.source}</span>
             <button data-remove-fav="${h.id}" type="button" class="text-xs text-muted hover:underline">Kaldır</button>
           </div>
         </article>
@@ -786,29 +1368,31 @@
       ctx.shadowBlur = 0;
       ctx.fillStyle = (state.wpStyle === "dark" || isPhoto) ? "rgba(255,255,255,0.65)" : "rgba(27,42,38,0.45)";
       ctx.font = "400 28px Inter, Arial, sans-serif";
-      ctx.fillText(`${state.hadithIndex + 1} / ${HADITHS.length}`, 540, 1780);
+      const _list = getActiveList(); const _idx = getActiveIndex();
+      ctx.fillText(`${_idx + 1} / ${_list.length}`, 540, 1780);
 
       try {
         const link = document.createElement("a");
-        link.download = `hadis-${String(state.hadithIndex + 1).padStart(2, "0")}.png`;
+        const _prefix = state.contentMode === "ayah" ? "ayet" : "hadis";
+        link.download = `${_prefix}-${String(_idx + 1).padStart(2, "0")}.png`;
         link.href = canvas.toDataURL("image/png");
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        showToast(`hadis-${String(state.hadithIndex + 1).padStart(2, "0")}.png indirildi`);
+        showToast(`${_prefix}-${String(_idx + 1).padStart(2, "0")}.png indirildi`);
       } catch (e) {
         showToast("Görsel dışa aktarılamadı");
       }
     }
 
     function downloadWallpaperPng() {
-      const h = HADITHS[state.hadithIndex];
+      const h = getActiveList()[getActiveIndex()];
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1920;
       const ctx = canvas.getContext("2d");
 
-      if (state.wpStyle === "photo1" || state.wpStyle === "photo2") {
+      if (state.wpStyle === "photo1" || state.wpStyle === "photo2" || (state.wpStyle === "custom" && state.customBg)) {
         const img = new Image();
         img.onload = () => {
           const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
@@ -829,7 +1413,7 @@
         img.onerror = () => {
           showToast("Fotoğraf yüklenemedi");
         };
-        img.src = state.wpStyle === "photo1" ? "bg-1.jpg" : "bg-2.jpg";
+        img.src = state.wpStyle === "photo1" ? "bg-1.jpg" : (state.wpStyle === "photo2" ? "bg-2.jpg" : state.customBg);
         return;
       }
 
@@ -901,8 +1485,16 @@
     });
 
     function stepHadith(delta) {
-      state.hadithIndex = (state.hadithIndex + delta + HADITHS.length) % HADITHS.length;
-      storageSet("vh_index", state.hadithIndex);
+      const list = getActiveList();
+      const next = (getActiveIndex() + delta + list.length) % list.length;
+      setActiveIndex(next);
+      renderHadith();
+      if (state.hadithSound) playChime("soft");
+    }
+
+    function setContentMode(mode) {
+      state.contentMode = mode;
+      storageSet("vh_mode", mode);
       renderHadith();
       if (state.hadithSound) playChime("soft");
     }
@@ -918,6 +1510,45 @@
     document.getElementById("wp-style-hearts").addEventListener("click", () => { state.wpStyle = "hearts"; storageSet("vh_wp_style", "hearts"); renderWallpaperStyle(); });
     document.getElementById("wp-style-photo1").addEventListener("click", () => { state.wpStyle = "photo1"; storageSet("vh_wp_style", "photo1"); renderWallpaperStyle(); });
     document.getElementById("wp-style-photo2").addEventListener("click", () => { state.wpStyle = "photo2"; storageSet("vh_wp_style", "photo2"); renderWallpaperStyle(); });
+    document.getElementById("wp-style-custom").addEventListener("click", () => {
+      if (!state.customBg) return;
+      state.wpStyle = "custom";
+      storageSet("vh_wp_style", "custom");
+      renderWallpaperStyle();
+    });
+
+    document.getElementById("mode-hadith-btn").addEventListener("click", () => setContentMode("hadith"));
+    document.getElementById("mode-ayah-btn").addEventListener("click", () => setContentMode("ayah"));
+    document.getElementById("wp-mode-hadith").addEventListener("click", () => setContentMode("hadith"));
+    document.getElementById("wp-mode-ayah").addEventListener("click", () => setContentMode("ayah"));
+
+    document.getElementById("custom-bg-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const scale = Math.min(1, maxW / img.width);
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL("image/jpeg", 0.78);
+          state.customBg = dataUrl;
+          state.wpStyle = "custom";
+          storageSet("vh_custom_bg", dataUrl);
+          storageSet("vh_wp_style", "custom");
+          renderWallpaperStyle();
+          showToast("Özel fotoğraf arka plan olarak eklendi");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
 
     document.getElementById("test-sound-btn").addEventListener("click", () => {
       playChime("alert");
@@ -990,7 +1621,7 @@
     });
 
     document.getElementById("fav-btn").addEventListener("click", () => {
-      const id = HADITHS[state.hadithIndex].id;
+      const id = getActiveList()[getActiveIndex()].id;
       if (state.favorites.includes(id)) {
         state.favorites = state.favorites.filter(x => x !== id);
         showToast("Favorilerden çıkarıldı");
@@ -1014,7 +1645,7 @@
     });
 
     document.getElementById("copy-btn").addEventListener("click", () => {
-      const h = HADITHS[state.hadithIndex];
+      const h = getActiveList()[getActiveIndex()];
       const text = `“${h.text}” — ${h.source}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast("Hadis kopyalandı")).catch(() => fallbackCopy(text));
