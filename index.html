@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Vakit &amp; Hadis" />
   <meta name="theme-color" content="#0f3d32" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Vakit &amp; Hadis — İzmir</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -108,6 +110,21 @@
         </button>
       </div>
     </header>
+
+    <!-- Chrome PWA Yükleme Çubuğu -->
+    <div id="install-banner" class="hidden mb-4 rounded-2xl p-3.5 card flex items-center justify-between gap-3 fade-up">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center shrink-0 text-sm">☾</div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold truncate">Uygulamayı Yükle</p>
+          <p class="text-[11px] text-muted truncate">Ana ekrana ekleyip uygulama gibi kullan</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="install-app-btn" type="button" class="px-3 py-1.5 rounded-xl accent-bg text-xs font-semibold active:scale-95 transition">Yükle</button>
+        <button id="dismiss-install-btn" type="button" aria-label="Kapat" class="w-7 h-7 rounded-full subtle-bg text-xs flex items-center justify-center">✕</button>
+      </div>
+    </div>
 
     <!-- View: Ana Sayfa (Vakit + Hadis) -->
     <main id="view-home" class="space-y-4 fade-up">
@@ -756,6 +773,48 @@
         document.getElementById("location-modal").classList.add("hidden");
         renderPrayers();
         fetchPrayerTimes();
+
+    // PWA: Service Worker & Chrome Install Prompt
+    let deferredInstallPrompt = null;
+    const installBanner = document.getElementById("install-banner");
+    const installAppBtn = document.getElementById("install-app-btn");
+    const dismissInstallBtn = document.getElementById("dismiss-install-btn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBanner) installBanner.classList.remove("hidden");
+    });
+
+    if (installAppBtn) {
+      installAppBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          showToast("Uygulama yükleniyor...");
+        }
+        deferredInstallPrompt = null;
+        if (installBanner) installBanner.classList.add("hidden");
+      });
+    }
+
+    if (dismissInstallBtn) {
+      dismissInstallBtn.addEventListener("click", () => {
+        if (installBanner) installBanner.classList.add("hidden");
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      if (installBanner) installBanner.classList.add("hidden");
+      showToast("Vakit & Hadis yüklendi!");
+    });
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
         showToast(`${state.city.label} seçildi`);
       });
     });
