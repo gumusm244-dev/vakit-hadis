@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vakit &amp; Hadis" />
+  <meta name="theme-color" content="#0f3d32" />
+  <title>Vakit &amp; Hadis — İzmir</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f4f1ea;
+      --bg-card: #ffffff;
+      --bg-subtle: #ebe6db;
+      --text-main: #1b2a26;
+      --text-muted: #5c6e68;
+      --accent: #0f3d32;
+      --accent-soft: #e2ede9;
+      --gold: #b08a46;
+      --border: #dfd8c8;
+    }
+    .dark {
+      --bg-page: #0c1714;
+      --bg-card: #13231f;
+      --bg-subtle: #1a2f2a;
+      --text-main: #f0ece1;
+      --text-muted: #9eb0a9;
+      --accent: #3d8b74;
+      --accent-soft: #1b3830;
+      --gold: #d4b068;
+      --border: #233c35;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    .font-serif-quote { font-family: 'Lora', Georgia, serif; }
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .subtle-bg { background-color: var(--bg-subtle); }
+    .accent-bg { background-color: var(--accent); color: #ffffff; }
+    .accent-soft-bg { background-color: var(--accent-soft); color: var(--accent); }
+    .dark .accent-soft-bg { color: #8ad6bf; }
+    .text-muted { color: var(--text-muted); }
+    .text-gold { color: var(--gold); }
+    .border-custom { border-color: var(--border); }
+    .wallpaper-pattern {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(212, 176, 104, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(61, 139, 116, 0.22) 0%, transparent 50%),
+        linear-gradient(160deg, #0b241e 0%, #11362d 50%, #091a16 100%);
+    }
+    .wallpaper-cream {
+      background-image:
+        radial-gradient(circle at 15% 25%, rgba(176, 138, 70, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(15, 61, 50, 0.10) 0%, transparent 50%),
+        linear-gradient(160deg, #f7f3eb 0%, #ece4d5 100%);
+    }
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.28s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="max-w-md mx-auto px-4 pt-5 pb-24">
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-5">
+      <div>
+        <p id="today-date" class="text-xs font-medium text-muted tracking-wide uppercase">Yükleniyor...</p>
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2 mt-0.5">
+          <span>Vakit &amp; Hadis</span>
+        </h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="location-btn" type="button" class="text-xs font-medium px-3 py-1.5 rounded-full card flex items-center gap-1.5 hover:opacity-90 active:scale-95 transition">
+          <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z" />
+            <circle cx="12" cy="11" r="2.2" />
+          </svg>
+          <span id="city-label">İzmir</span>
+        </button>
+        <button id="theme-toggle" type="button" aria-label="Tema değiştir" class="w-9 h-9 rounded-full card flex items-center justify-center hover:opacity-90 active:scale-95 transition">
+          <svg id="theme-icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+          </svg>
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- View: Ana Sayfa (Vakit + Hadis) -->
+    <main id="view-home" class="space-y-4 fade-up">
+      <!-- Sıradaki Ezan Kartı -->
+      <section class="rounded-3xl p-5 accent-bg shadow-sm relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>
+        <div class="flex items-start justify-between relative z-10">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-white/75 font-medium">Sıradaki Vakit</p>
+            <div class="flex items-baseline gap-2.5 mt-1">
+              <h2 id="next-prayer-name" class="text-2xl font-bold">--</h2>
+              <span id="next-prayer-time" class="text-lg font-medium text-white/90">--:--</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-white/75">Kalan Süre</p>
+            <p id="countdown" class="text-xl font-bold tabular-nums mt-0.5">--:--:--</p>
+          </div>
+        </div>
+        <div class="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-white/80 relative z-10">
+          <span id="hijri-date">Hicrî tarih yükleniyor...</span>
+          <span id="api-status" class="flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+            <span>Diyanet Yöntemi</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Vakit Listesi -->
+      <section class="card rounded-3xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 class="text-sm font-semibold">Günün Ezan Saatleri</h3>
+          <span id="district-note" class="text-[11px] text-muted">Karabağlar / İzmir</span>
+        </div>
+        <div id="prayer-grid" class="grid grid-cols-3 gap-2">
+          <!-- JS fills -->
+        </div>
+        <p id="prayer-error" class="hidden text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 rounded-xl px-3 py-2 mt-3"></p>
+      </section>
+
+      <!-- Sıralı Hadis Kartı -->
+      <section class="card rounded-3xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="accent-soft-bg text-[11px] font-semibold px-2.5 py-1 rounded-full">Günün Hadisi</span>
+            <span id="hadith-counter" class="text-xs font-medium text-muted tabular-nums">1 / 20</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="fav-btn" type="button" aria-label="Favorilere ekle" class="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 active:scale-90 transition">
+              <svg id="fav-icon" class="w-4.5 h-4.5 w-[18px] h-[18px] text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+              </svg>
+            </button>
+            <button id="copy-btn" type="button" aria-label="Hadisi kopyala" class="w-8 h-8 rounded-full flex items-center justify-center text-muted hover:opacity-80 active:scale-90 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <blockquote id="hadith-text" class="font-serif-quote text-[17px] leading-relaxed my-3"></blockquote>
+        <p id="hadith-source" class="text-xs font-medium text-gold tracking-wide"></p>
+
+        <div class="flex items-center justify-between gap-2 mt-5 pt-3.5 border-t border-custom">
+          <button id="prev-hadith" type="button" class="px-3.5 py-2 rounded-xl subtle-bg text-xs font-semibold hover:opacity-85 active:scale-95 transition">
+            ← Önceki
+          </button>
+          <button id="open-wallpaper-btn" type="button" class="text-xs font-medium text-muted hover:underline">
+            Kilit ekranı önizleme
+          </button>
+          <button id="next-hadith" type="button" class="px-3.5 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 active:scale-95 transition">
+            Sonraki →
+          </button>
+        </div>
+
+        <label class="flex items-center justify-between mt-3 pt-2 text-xs text-muted cursor-pointer select-none">
+          <span>Uygulama her açıldığında sıradaki hadise geç</span>
+          <input id="auto-advance-toggle" type="checkbox" class="accent-emerald-700 w-4 h-4 rounded" />
+        </label>
+      </section>
+    </main>
+
+    <!-- View: Favoriler -->
+    <main id="view-favorites" class="hidden space-y-3 fade-up">
+      <div class="flex items-center justify-between px-1 mb-1">
+        <h2 class="text-base font-bold">Kaydedilen Hadisler</h2>
+        <span id="fav-count-badge" class="text-xs text-muted">0 kayıt</span>
+      </div>
+      <div id="favorites-list" class="space-y-3"></div>
+    </main>
+
+    <!-- View: Kilit Ekranı Duvar Kağıdı -->
+    <main id="view-wallpaper" class="hidden space-y-4 fade-up">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-base font-bold">Kilit Ekranı Kartı</h2>
+        <div class="flex items-center gap-1.5">
+          <button id="wp-style-dark" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full accent-bg">Zümrüt</button>
+          <button id="wp-style-cream" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Krem</button>
+        </div>
+      </div>
+
+      <div id="wallpaper-canvas" class="wallpaper-pattern rounded-[2rem] p-8 aspect-[9/16] max-h-[540px] mx-auto flex flex-col justify-between shadow-lg relative overflow-hidden">
+        <div class="text-center pt-4">
+          <p class="text-[11px] uppercase tracking-[0.22em] opacity-70" id="wp-clock-label">Kilit Ekranı Önizleme</p>
+          <p class="text-5xl font-semibold tracking-tight mt-1 tabular-nums opacity-90" id="wp-clock-time">12:00</p>
+        </div>
+        <div class="my-auto px-2 text-center">
+          <div class="w-8 h-px mx-auto mb-5 opacity-40 bg-current"></div>
+          <p id="wp-hadith-text" class="font-serif-quote text-[18px] leading-relaxed"></p>
+          <p id="wp-hadith-source" class="text-xs tracking-wider mt-4 opacity-80 font-medium"></p>
+        </div>
+        <div class="text-center pb-1">
+          <span id="wp-number" class="text-[11px] tracking-widest opacity-60">1 / 20</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <button id="wp-prev" type="button" class="flex-1 py-2.5 rounded-xl card text-xs font-semibold active:scale-95 transition">← Önceki</button>
+        <button id="wp-download" type="button" class="flex-1 py-2.5 rounded-xl accent-bg text-xs font-semibold active:scale-95 transition">Görsel İndir</button>
+        <button id="wp-next" type="button" class="flex-1 py-2.5 rounded-xl card text-xs font-semibold active:scale-95 transition">Sonraki →</button>
+      </div>
+
+      <div class="card rounded-2xl p-4 text-xs leading-relaxed text-muted space-y-1.5">
+        <p class="font-semibold text-sm" style="color: var(--text-main)">iPhone'da her açılışta değişmesi için:</p>
+        <p>1. İstediğin hadisleri indirip Fotoğraflar'da tek bir albüme koy.</p>
+        <p>2. Ayarlar → Duvar Kağıdı → Yeni Ekle → Fotoğraf Karıştırma'yı seç.</p>
+        <p>3. Karıştırma sıklığını <strong>Uyandığında</strong> yap ve oluşturduğun albümü seç.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-custom" style="background-color: var(--bg-card); padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="max-w-md mx-auto grid grid-cols-3 gap-1 px-3 py-2">
+      <button data-tab="home" type="button" class="tab-btn active flex flex-col items-center gap-0.5 py-2 rounded-2xl text-[11px] font-medium transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path stroke-linecap="round" d="M12 7v5l3 2" />
+        </svg>
+        <span>Vakitler</span>
+      </button>
+      <button data-tab="wallpaper" type="button" class="tab-btn flex flex-col items-center gap-0.5 py-2 rounded-2xl text-[11px] font-medium text-muted transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="6" y="2" width="12" height="20" rx="2.5" />
+          <path stroke-linecap="round" d="M10 18h4" />
+        </svg>
+        <span>Kilit Ekranı</span>
+      </button>
+      <button data-tab="favorites" type="button" class="tab-btn flex flex-col items-center gap-0.5 py-2 rounded-2xl text-[11px] font-medium text-muted transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+        </svg>
+        <span>Favoriler</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Location Modal -->
+  <div id="location-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="card rounded-3xl p-5 w-full max-w-sm space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Şehir Ayarı</h3>
+        <button id="close-location-modal" type="button" class="w-8 h-8 rounded-full subtle-bg flex items-center justify-center text-sm">✕</button>
+      </div>
+      <p class="text-xs text-muted leading-relaxed">
+        Varsayılan olarak <strong>İzmir (Karabağlar)</strong> kayıtlıdır; arka planda konum kullanmaz, pil tüketmez. Dilersen tek tıkla şehir değiştirebilirsin.
+      </p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-city="Izmir" data-label="İzmir" data-note="Karabağlar / İzmir" class="city-preset py-2 px-3 rounded-xl subtle-bg text-xs font-semibold hover:opacity-85">İzmir</button>
+        <button type="button" data-city="Istanbul" data-label="İstanbul" data-note="İstanbul" class="city-preset py-2 px-3 rounded-xl subtle-bg text-xs font-semibold hover:opacity-85">İstanbul</button>
+        <button type="button" data-city="Ankara" data-label="Ankara" data-note="Ankara" class="city-preset py-2 px-3 rounded-xl subtle-bg text-xs font-semibold hover:opacity-85">Ankara</button>
+        <button type="button" data-city="Bursa" data-label="Bursa" data-note="Bursa" class="city-preset py-2 px-3 rounded-xl subtle-bg text-xs font-semibold hover:opacity-85">Bursa</button>
+      </div>
+      <button id="use-gps-btn" type="button" class="w-full py-2.5 rounded-xl accent-bg text-xs font-semibold flex items-center justify-center gap-2 active:scale-95 transition">
+        <span>Konumumu Bir Kez Kullan (GPS)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full accent-bg text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const HADITHS = [
+      { id: 1, text: "Ameller niyetlere göredir. Herkese ancak niyet ettiği şey vardır.", source: "Sahîh-i Buhârî, Bed'ü'l-Vahy, 1" },
+      { id: 2, text: "Kolaylaştırınız, zorlaştırmayınız; müjdeleyiniz, nefret ettirmeyiniz.", source: "Sahîh-i Buhârî, İlim, 11" },
+      { id: 3, text: "Sizin en hayırlınız, ahlâkı en güzel olanınızdır.", source: "Sahîh-i Buhârî, Menâkıb, 23" },
+      { id: 4, text: "İnsanlara merhamet etmeyene Allah da merhamet etmez.", source: "Sahîh-i Buhârî, Tevhîd, 2" },
+      { id: 5, text: "Tebessüm etmen sadakadır.", source: "Tirmizî, Birr, 36" },
+      { id: 6, text: "Kişi sevdiğiyle beraberdir.", source: "Sahîh-i Buhârî, Edeb, 96" },
+      { id: 7, text: "Hayra vesile olan, hayrı yapan gibidir.", source: "Tirmizî, İlim, 14" },
+      { id: 8, text: "Güzel söz sadakadır.", source: "Sahîh-i Buhârî, Edeb, 34" },
+      { id: 9, text: "Allah'a ve ahiret gününe iman eden, ya hayır söylesin ya da sussun.", source: "Sahîh-i Buhârî, Edeb, 31" },
+      { id: 10, text: "İman, yetmiş küsur şubedir; hayâ da imandan bir şubedir.", source: "Sahîh-i Müslim, Îmân, 58" },
+      { id: 11, text: "Gerçek zenginlik mal çokluğu değil, gönül zenginliğidir.", source: "Sahîh-i Buhârî, Rikâk, 15" },
+      { id: 12, text: "Zorlukla beraber mutlaka bir kolaylık vardır.", source: "İnşirah Suresi, 5–6 (Hatırlatma)" },
+      { id: 13, text: "Birbirinize buğzetmeyiniz, birbirinize haset etmeyiniz, birbirinize sırt çevirmeyiniz; ey Allah'ın kulları, kardeş olunuz.", source: "Sahîh-i Buhârî, Edeb, 57" },
+      { id: 14, text: "Mü'minin işi ne hayret vericidir! Her hâli onun için hayırdır. Sevinçli bir durumla karşılaşırsa şükreder; bu onun için hayırdır. Sıkıntıya uğrarsa sabreder; bu da onun için hayırdır.", source: "Sahîh-i Müslim, Zühd, 64" },
+      { id: 15, text: "İnsanların en hayırlısı, insanlara en faydalı olanıdır.", source: "Taberânî, el-Mu'cemü'l-Evsat, 5787" },
+      { id: 16, text: "Dua, ibadetin özüdür.", source: "Tirmizî, Deavât, 1" },
+      { id: 17, text: "Hiçbiriniz kendisi için istediğini kardeşi için de istemedikçe (gerçek anlamda) iman etmiş olmaz.", source: "Sahîh-i Buhârî, Îmân, 7" },
+      { id: 18, text: "Komşusu açken tok yatan bizden değildir.", source: "Hâkim, el-Müstedrek, 2/15" },
+      { id: 19, text: "Allah sizin dış görünüşlerinize ve mallarınıza bakmaz; fakat kalplerinize ve amellerinize bakar.", source: "Sahîh-i Müslim, Birr, 34" },
+      { id: 20, text: "Kalbinde zerre kadar kibir bulunan kimse cennete giremez.", source: "Sahîh-i Müslim, Îmân, 147" }
+    ];
+
+    const PRAYER_KEYS = [
+      { key: "Fajr", label: "İmsak" },
+      { key: "Sunrise", label: "Güneş" },
+      { key: "Dhuhr", label: "Öğle" },
+      { key: "Asr", label: "İkindi" },
+      { key: "Maghrib", label: "Akşam" },
+      { key: "Isha", label: "Yatsı" }
+    ];
+
+    function storageGet(k, fallback) {
+      try {
+        const v = localStorage.getItem(k);
+        return v !== null ? JSON.parse(v) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function storageSet(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+
+    const state = {
+      hadithIndex: storageGet("vh_index", 0),
+      autoAdvance: storageGet("vh_auto_advance", true),
+      favorites: storageGet("vh_favorites", []),
+      dark: storageGet("vh_dark", false),
+      city: storageGet("vh_city", { mode: "city", name: "Izmir", label: "İzmir", note: "Karabağlar / İzmir", lat: null, lng: null }),
+      timings: storageGet("vh_timings_cache", null),
+      wpStyle: "dark"
+    };
+
+    if (state.hadithIndex < 0 || state.hadithIndex >= HADITHS.length) state.hadithIndex = 0;
+
+    if (state.autoAdvance) {
+      const hasVisited = sessionStorage ? sessionStorage.getItem("vh_session_seen") : null;
+      if (!hasVisited) {
+        const prev = storageGet("vh_has_opened_once", false);
+        if (prev) {
+          state.hadithIndex = (state.hadithIndex + 1) % HADITHS.length;
+          storageSet("vh_index", state.hadithIndex);
+        } else {
+          storageSet("vh_has_opened_once", true);
+        }
+        try { sessionStorage.setItem("vh_session_seen", "1"); } catch (e) {}
+      }
+    }
+
+    let countdownTimer = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0");
+      el.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("opacity-100");
+        el.classList.add("opacity-0");
+      }, 2200);
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle("dark", state.dark);
+      document.getElementById("theme-icon-moon").classList.toggle("hidden", state.dark);
+      document.getElementById("theme-icon-sun").classList.toggle("hidden", !state.dark);
+    }
+
+    function renderDate() {
+      const now = new Date();
+      const formatted = now.toLocaleDateString("tr-TR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      document.getElementById("today-date").textContent = formatted;
+      const h = String(now.getHours()).padStart(2, "0");
+      const m = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("wp-clock-time").textContent = `${h}:${m}`;
+    }
+
+    function renderHadith() {
+      const h = HADITHS[state.hadithIndex];
+      document.getElementById("hadith-text").textContent = `“${h.text}”`;
+      document.getElementById("hadith-source").textContent = h.source;
+      document.getElementById("hadith-counter").textContent = `${state.hadithIndex + 1} / ${HADITHS.length}`;
+
+      const isFav = state.favorites.includes(h.id);
+      const favIcon = document.getElementById("fav-icon");
+      if (isFav) {
+        favIcon.setAttribute("fill", "#d94f4f");
+        favIcon.setAttribute("stroke", "#d94f4f");
+      } else {
+        favIcon.setAttribute("fill", "none");
+        favIcon.setAttribute("stroke", "currentColor");
+      }
+
+      document.getElementById("wp-hadith-text").textContent = `“${h.text}”`;
+      document.getElementById("wp-hadith-source").textContent = h.source;
+      document.getElementById("wp-number").textContent = `${state.hadithIndex + 1} / ${HADITHS.length}`;
+      renderWallpaperStyle();
+    }
+
+    function renderWallpaperStyle() {
+      const canvas = document.getElementById("wallpaper-canvas");
+      const darkBtn = document.getElementById("wp-style-dark");
+      const creamBtn = document.getElementById("wp-style-cream");
+      if (state.wpStyle === "dark") {
+        canvas.classList.add("wallpaper-pattern");
+        canvas.classList.remove("wallpaper-cream");
+        canvas.style.color = "#f4efe4";
+        darkBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
+        creamBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
+      } else {
+        canvas.classList.remove("wallpaper-pattern");
+        canvas.classList.add("wallpaper-cream");
+        canvas.style.color = "#1b2a26";
+        creamBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
+        darkBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
+      }
+    }
+
+    function renderFavorites() {
+      const list = document.getElementById("favorites-list");
+      const badge = document.getElementById("fav-count-badge");
+      const favItems = HADITHS.filter(h => state.favorites.includes(h.id));
+      badge.textContent = `${favItems.length} kayıt`;
+      if (favItems.length === 0) {
+        list.innerHTML = `<div class="card rounded-3xl p-6 text-center text-sm text-muted">Henüz favoriye eklenmiş hadis yok. Ana sayfadaki kalp simgesine dokunarak kaydedebilirsin.</div>`;
+        return;
+      }
+      list.innerHTML = favItems.map(h => `
+        <article class="card rounded-3xl p-5 space-y-2.5 shadow-xs">
+          <p class="font-serif-quote text-[15px] leading-relaxed">“${h.text}”</p>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs font-medium text-gold">${h.source}</span>
+            <button data-remove-fav="${h.id}" type="button" class="text-xs text-muted hover:underline">Kaldır</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function parseHHMM(str) {
+      const clean = (str || "").split(" ")[0];
+      const parts = clean.split(":").map(Number);
+      if (parts.length < 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return null;
+      return { h: parts[0], m: parts[1], clean: `${String(parts[0]).padStart(2, "0")}:${String(parts[1]).padStart(2, "0")}` };
+    }
+
+    function getNextPrayerInfo(timings) {
+      const now = new Date();
+      const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      for (const p of PRAYER_KEYS) {
+        const parsed = parseHHMM(timings[p.key]);
+        if (!parsed) continue;
+        const pSecs = parsed.h * 3600 + parsed.m * 60;
+        if (pSecs > nowSecs) {
+          return { key: p.key, label: p.label, time: parsed.clean, diffSecs: pSecs - nowSecs };
+        }
+      }
+      const fajr = parseHHMM(timings.Fajr);
+      const fajrSecs = fajr ? fajr.h * 3600 + fajr.m * 60 : 0;
+      return {
+        key: "Fajr",
+        label: "İmsak",
+        time: fajr ? fajr.clean : "--:--",
+        diffSecs: (24 * 3600 - nowSecs) + fajrSecs
+      };
+    }
+
+    function formatDuration(totalSecs) {
+      const s = Math.max(0, Math.floor(totalSecs));
+      const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function renderPrayers() {
+      const grid = document.getElementById("prayer-grid");
+      document.getElementById("city-label").textContent = state.city.label;
+      document.getElementById("district-note").textContent = state.city.note;
+
+      if (!state.timings) {
+        grid.innerHTML = PRAYER_KEYS.map(p => `
+          <div class="rounded-2xl p-3 text-center subtle-bg">
+            <p class="text-[11px] text-muted">${p.label}</p>
+            <p class="text-sm font-semibold mt-0.5 tabular-nums">--:--</p>
+          </div>
+        `).join("");
+        return;
+      }
+
+      const nextInfo = getNextPrayerInfo(state.timings);
+      document.getElementById("next-prayer-name").textContent = nextInfo.label;
+      document.getElementById("next-prayer-time").textContent = nextInfo.time;
+      document.getElementById("countdown").textContent = formatDuration(nextInfo.diffSecs);
+
+      grid.innerHTML = PRAYER_KEYS.map(p => {
+        const parsed = parseHHMM(state.timings[p.key]);
+        const isNext = p.key === nextInfo.key;
+        return `
+          <div class="rounded-2xl p-3 text-center border transition ${isNext ? 'accent-soft-bg border-emerald-700/30 font-semibold' : 'subtle-bg border-transparent'}">
+            <p class="text-[11px] ${isNext ? '' : 'text-muted'}">${p.label}</p>
+            <p class="text-sm font-semibold mt-0.5 tabular-nums">${parsed ? parsed.clean : "--:--"}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startCountdown() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        if (state.timings) {
+          const nextInfo = getNextPrayerInfo(state.timings);
+          document.getElementById("next-prayer-name").textContent = nextInfo.label;
+          document.getElementById("next-prayer-time").textContent = nextInfo.time;
+          document.getElementById("countdown").textContent = formatDuration(nextInfo.diffSecs);
+        }
+        renderDate();
+      }, 1000);
+    }
+
+    async function fetchPrayerTimes() {
+      const errEl = document.getElementById("prayer-error");
+      errEl.classList.add("hidden");
+      try {
+        let url;
+        if (state.city.mode === "coords" && state.city.lat !== null && state.city.lng !== null) {
+          url = `https://api.aladhan.com/v1/timings?latitude=${state.city.lat}&longitude=${state.city.lng}&method=13`;
+        } else {
+          url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(state.city.name)}&country=Turkey&method=13`;
+        }
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data || !data.data || !data.data.timings) throw new Error("Geçersiz yanıt");
+
+        state.timings = data.data.timings;
+        storageSet("vh_timings_cache", state.timings);
+        const hijri = data.data.date && data.data.date.hijri;
+        if (hijri) {
+          const hijriText = `${hijri.day} ${hijri.month.en} ${hijri.year}`;
+          document.getElementById("hijri-date").textContent = hijriText;
+          storageSet("vh_hijri_cache", hijriText);
+        }
+        renderPrayers();
+      } catch (err) {
+        const cachedHijri = storageGet("vh_hijri_cache", "");
+        if (cachedHijri) document.getElementById("hijri-date").textContent = cachedHijri;
+        if (state.timings) {
+          renderPrayers();
+          errEl.textContent = "Canlı bağlantı kurulamadı, son kaydedilen vakitler gösteriliyor.";
+        } else {
+          errEl.textContent = "Ezan saatleri şu an alınamadı. İnternet bağlantını kontrol edip tekrar dene.";
+        }
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function downloadWallpaperPng() {
+      const h = HADITHS[state.hadithIndex];
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      if (state.wpStyle === "dark") {
+        grad.addColorStop(0, "#0b241e");
+        grad.addColorStop(0.5, "#11362d");
+        grad.addColorStop(1, "#091a16");
+      } else {
+        grad.addColorStop(0, "#f7f3eb");
+        grad.addColorStop(1, "#ece4d5");
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const fg = state.wpStyle === "dark" ? "#f4efe4" : "#1b2a26";
+      const gold = state.wpStyle === "dark" ? "#d4b068" : "#9c7633";
+
+      ctx.strokeStyle = state.wpStyle === "dark" ? "rgba(212,176,104,0.35)" : "rgba(15,61,50,0.22)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(470, 740);
+      ctx.lineTo(610, 740);
+      ctx.stroke();
+
+      ctx.fillStyle = fg;
+      ctx.font = "500 54px Georgia, serif";
+      ctx.textAlign = "center";
+
+      const words = `“${h.text}”`.split(" ");
+      const lines = [];
+      let line = "";
+      const maxWidth = 820;
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+
+      const lineHeight = 84;
+      let y = 960 - ((lines.length - 1) * lineHeight) / 2;
+      for (const l of lines) {
+        ctx.fillText(l, 540, y);
+        y += lineHeight;
+      }
+
+      ctx.fillStyle = gold;
+      ctx.font = "500 32px Inter, Arial, sans-serif";
+      ctx.fillText(h.source, 540, y + 60);
+
+      ctx.fillStyle = state.wpStyle === "dark" ? "rgba(244,239,228,0.45)" : "rgba(27,42,38,0.45)";
+      ctx.font = "400 28px Inter, Arial, sans-serif";
+      ctx.fillText(`${state.hadithIndex + 1} / ${HADITHS.length}`, 540, 1780);
+
+      const link = document.createElement("a");
+      link.download = `hadis-${String(state.hadithIndex + 1).padStart(2, "0")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`hadis-${String(state.hadithIndex + 1).padStart(2, "0")}.png indirildi`);
+    }
+
+    function switchTab(tab) {
+      ["home", "wallpaper", "favorites"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle("active", active);
+        btn.classList.toggle("text-muted", !active);
+      });
+      if (tab === "favorites") renderFavorites();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      state.dark = !state.dark;
+      storageSet("vh_dark", state.dark);
+      applyTheme();
+    });
+
+    function stepHadith(delta) {
+      state.hadithIndex = (state.hadithIndex + delta + HADITHS.length) % HADITHS.length;
+      storageSet("vh_index", state.hadithIndex);
+      renderHadith();
+    }
+
+    document.getElementById("prev-hadith").addEventListener("click", () => stepHadith(-1));
+    document.getElementById("next-hadith").addEventListener("click", () => stepHadith(1));
+    document.getElementById("wp-prev").addEventListener("click", () => stepHadith(-1));
+    document.getElementById("wp-next").addEventListener("click", () => stepHadith(1));
+
+    document.getElementById("open-wallpaper-btn").addEventListener("click", () => switchTab("wallpaper"));
+    document.getElementById("wp-style-dark").addEventListener("click", () => { state.wpStyle = "dark"; renderWallpaperStyle(); });
+    document.getElementById("wp-style-cream").addEventListener("click", () => { state.wpStyle = "cream"; renderWallpaperStyle(); });
+    document.getElementById("wp-download").addEventListener("click", downloadWallpaperPng);
+
+    const autoToggle = document.getElementById("auto-advance-toggle");
+    autoToggle.checked = state.autoAdvance;
+    autoToggle.addEventListener("change", (e) => {
+      state.autoAdvance = e.target.checked;
+      storageSet("vh_auto_advance", state.autoAdvance);
+      showToast(state.autoAdvance ? "Her açılışta sonraki hadis açık" : "Otomatik geçiş kapatıldı");
+    });
+
+    document.getElementById("fav-btn").addEventListener("click", () => {
+      const id = HADITHS[state.hadithIndex].id;
+      if (state.favorites.includes(id)) {
+        state.favorites = state.favorites.filter(x => x !== id);
+        showToast("Favorilerden çıkarıldı");
+      } else {
+        state.favorites.push(id);
+        showToast("Favorilere eklendi");
+      }
+      storageSet("vh_favorites", state.favorites);
+      renderHadith();
+    });
+
+    document.getElementById("favorites-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove-fav]");
+      if (!btn) return;
+      const id = Number(btn.dataset.removeFav);
+      state.favorites = state.favorites.filter(x => x !== id);
+      storageSet("vh_favorites", state.favorites);
+      renderFavorites();
+      renderHadith();
+      showToast("Favorilerden çıkarıldı");
+    });
+
+    document.getElementById("copy-btn").addEventListener("click", () => {
+      const h = HADITHS[state.hadithIndex];
+      const text = `“${h.text}” — ${h.source}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Hadis kopyalandı")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("Hadis kopyalandı"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // Location modal
+    document.getElementById("location-btn").addEventListener("click", () => {
+      document.getElementById("location-modal").classList.remove("hidden");
+    });
+    document.getElementById("close-location-modal").addEventListener("click", () => {
+      document.getElementById("location-modal").classList.add("hidden");
+    });
+    document.getElementById("location-modal").addEventListener("click", (e) => {
+      if (e.target.id === "location-modal") e.target.classList.add("hidden");
+    });
+
+    document.querySelectorAll(".city-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.city = { mode: "city", name: btn.dataset.city, label: btn.dataset.label, note: btn.dataset.note, lat: null, lng: null };
+        storageSet("vh_city", state.city);
+        document.getElementById("location-modal").classList.add("hidden");
+        renderPrayers();
+        fetchPrayerTimes();
+        showToast(`${state.city.label} seçildi`);
+      });
+    });
+
+    document.getElementById("use-gps-btn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("Tarayıcı konum özelliğini desteklemiyor");
+        return;
+      }
+      showToast("Konum alınıyor...");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.city = {
+            mode: "coords",
+            name: "GPS",
+            label: "Konumum",
+            note: `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`,
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+          };
+          storageSet("vh_city", state.city);
+          document.getElementById("location-modal").classList.add("hidden");
+          renderPrayers();
+          fetchPrayerTimes();
+          showToast("Konuma göre vakitler güncellendi");
+        },
+        () => {
+          showToast("Konum izni alınamadı, İzmir kullanılıyor");
+        },
+        { enableHighAccuracy: false, timeout: 8000 }
+      );
+    });
+
+    // Init
+    applyTheme();
+    renderDate();
+    renderHadith();
+    renderPrayers();
+    startCountdown();
+    fetchPrayerTimes();
+  </script>
+</body>
+</html>
