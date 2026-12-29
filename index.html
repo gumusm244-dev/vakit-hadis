@@ -205,7 +205,7 @@
             Sesi Dene
           </button>
         </div>
-        <div class="flex items-center justify-between pt-2 border-t border-custom text-xs text-muted gap-3">
+        <div class="flex flex-wrap items-center justify-between pt-2 border-t border-custom text-xs text-muted gap-x-3 gap-y-2">
           <label class="flex items-center gap-2 cursor-pointer select-none">
             <input id="alert-20m-toggle" type="checkbox" class="accent-emerald-700 w-4 h-4 rounded" />
             <span>20 dk kala uyar</span>
@@ -214,6 +214,15 @@
             <input id="hadith-sound-toggle" type="checkbox" class="accent-emerald-700 w-4 h-4 rounded" />
             <span>Hadis geçiş sesi</span>
           </label>
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input id="welcome-sound-toggle" type="checkbox" class="accent-emerald-700 w-4 h-4 rounded" />
+            <span>Giriş sesi</span>
+          </label>
+        </div>
+        <div class="flex items-center justify-end pt-1">
+          <button id="test-welcome-btn" type="button" class="text-[11px] font-medium text-gold hover:underline">
+            Giriş sesini dinle ♪
+          </button>
         </div>
       </section>
 
@@ -416,6 +425,7 @@
       timings: storageGet("vh_timings_cache", null),
       alert20m: storageGet("vh_alert_20m", true),
       hadithSound: storageGet("vh_hadith_sound", true),
+      welcomeSound: storageGet("vh_welcome_sound", true),
       lastAlertedKey: "",
       wpStyle: storageGet("vh_wp_style", "dark")
     };
@@ -452,22 +462,35 @@
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
-      const notes = type === "alert"
-        ? [
-            { f: 523.25, t: 0.0, d: 0.55, g: 0.14 },
-            { f: 659.25, t: 0.28, d: 0.65, g: 0.14 },
-            { f: 783.99, t: 0.56, d: 1.0, g: 0.16 },
-            { f: 1046.5, t: 0.92, d: 1.25, g: 0.12 }
-          ]
-        : [
-            { f: 587.33, t: 0.0, d: 0.28, g: 0.06 },
-            { f: 783.99, t: 0.12, d: 0.42, g: 0.05 }
-          ];
+      let notes;
+      if (type === "alert") {
+        notes = [
+          { f: 523.25, t: 0.0, d: 0.55, g: 0.14 },
+          { f: 659.25, t: 0.28, d: 0.65, g: 0.14 },
+          { f: 783.99, t: 0.56, d: 1.0, g: 0.16 },
+          { f: 1046.5, t: 0.92, d: 1.25, g: 0.12 }
+        ];
+      } else if (type === "welcome") {
+        // Tatlı, sıcak müzik kutusu / kalimba tadında giriş melodisi
+        notes = [
+          { f: 523.25, t: 0.00, d: 0.42, g: 0.11 }, // C5
+          { f: 659.25, t: 0.14, d: 0.42, g: 0.10 }, // E5
+          { f: 783.99, t: 0.28, d: 0.48, g: 0.11 }, // G5
+          { f: 987.77, t: 0.44, d: 0.52, g: 0.09 }, // B5
+          { f: 1046.50, t: 0.60, d: 1.10, g: 0.13 }, // C6
+          { f: 783.99, t: 0.62, d: 0.90, g: 0.06 }  // G5 harmonic
+        ];
+      } else {
+        notes = [
+          { f: 587.33, t: 0.0, d: 0.28, g: 0.06 },
+          { f: 783.99, t: 0.12, d: 0.42, g: 0.05 }
+        ];
+      }
 
       for (const n of notes) {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = type === "alert" ? "sine" : "triangle";
+        osc.type = type === "soft" ? "triangle" : "sine";
         osc.frequency.setValueAtTime(n.f, now + n.t);
         gain.gain.setValueAtTime(0.0001, now + n.t);
         gain.gain.exponentialRampToValueAtTime(n.g, now + n.t + 0.03);
@@ -917,6 +940,45 @@
       if (state.hadithSound) playChime("soft");
       showToast(state.hadithSound ? "Hadis geçiş sesi açık" : "Hadis geçiş sesi kapalı");
     });
+
+    const welcomeSoundToggle = document.getElementById("welcome-sound-toggle");
+    welcomeSoundToggle.checked = state.welcomeSound;
+    welcomeSoundToggle.addEventListener("change", (e) => {
+      state.welcomeSound = e.target.checked;
+      storageSet("vh_welcome_sound", state.welcomeSound);
+      if (state.welcomeSound) playChime("welcome");
+      showToast(state.welcomeSound ? "Giriş sesi açık" : "Giriş sesi kapalı");
+    });
+
+    document.getElementById("test-welcome-btn").addEventListener("click", () => {
+      playChime("welcome");
+      showToast("Hoş geldin melodisi çalıyor ♪");
+    });
+
+    // Giriş sesi: tarayıcı izin verirse açılışta, engellerse ilk dokunuşta 1 kez çal
+    let welcomePlayed = false;
+    function tryPlayWelcome() {
+      if (welcomePlayed || !state.welcomeSound) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === "running") {
+        welcomePlayed = true;
+        playChime("welcome");
+      }
+    }
+    window.addEventListener("load", () => {
+      setTimeout(tryPlayWelcome, 250);
+    });
+    const firstTapHandler = () => {
+      if (!welcomePlayed && state.welcomeSound) {
+        welcomePlayed = true;
+        playChime("welcome");
+      }
+      document.removeEventListener("pointerdown", firstTapHandler);
+      document.removeEventListener("touchstart", firstTapHandler);
+    };
+    document.addEventListener("pointerdown", firstTapHandler, { passive: true });
+    document.addEventListener("touchstart", firstTapHandler, { passive: true });
     document.getElementById("wp-download").addEventListener("click", downloadWallpaperPng);
 
     const autoToggle = document.getElementById("auto-advance-toggle");
