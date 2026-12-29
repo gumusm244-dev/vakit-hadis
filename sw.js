@@ -1,10 +1,12 @@
-const CACHE_NAME = "vakit-hadis-v2";
+const CACHE_NAME = "vakit-hadis-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./bg-1.jpg",
+  "./bg-2.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -27,7 +29,6 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
 
-  // Canlı ezan API'si: önce ağ, hata olursa önbellek
   if (req.url.includes("api.aladhan.com")) {
     event.respondWith(
       fetch(req).catch(() => caches.match(req))
@@ -35,7 +36,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Uygulama dosyaları: ağ öncelikli, çevrimdışıysa önbellek
   event.respondWith(
     fetch(req)
       .then((res) => {

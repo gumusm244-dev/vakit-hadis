@@ -77,6 +77,20 @@
         linear-gradient(160deg, #fff5f6 0%, #fde2e6 100%);
       background-size: 64px 64px, cover;
     }
+    .wallpaper-photo-1 {
+      background-image:
+        linear-gradient(180deg, rgba(10, 18, 16, 0.55) 0%, rgba(10, 18, 16, 0.42) 45%, rgba(10, 18, 16, 0.68) 100%),
+        url('bg-1.jpg');
+      background-size: cover;
+      background-position: center 35%;
+    }
+    .wallpaper-photo-2 {
+      background-image:
+        linear-gradient(180deg, rgba(10, 18, 16, 0.55) 0%, rgba(10, 18, 16, 0.42) 45%, rgba(10, 18, 16, 0.68) 100%),
+        url('bg-2.jpg');
+      background-size: cover;
+      background-position: center 35%;
+    }
     .tab-btn.active {
       background-color: var(--accent);
       color: #ffffff;
@@ -258,12 +272,14 @@
 
     <!-- View: Kilit Ekranı Duvar Kağıdı -->
     <main id="view-wallpaper" class="hidden space-y-4 fade-up">
-      <div class="flex items-center justify-between px-1">
+      <div class="space-y-2.5 px-1">
         <h2 class="text-base font-bold">Kilit Ekranı Kartı</h2>
-        <div class="flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5">
           <button id="wp-style-dark" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full accent-bg">Zümrüt</button>
           <button id="wp-style-cream" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Krem</button>
           <button id="wp-style-hearts" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Kalpli</button>
+          <button id="wp-style-photo1" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Foto 1</button>
+          <button id="wp-style-photo2" type="button" class="text-xs font-medium px-2.5 py-1 rounded-full card">Foto 2</button>
         </div>
       </div>
 
@@ -522,10 +538,12 @@
       const darkBtn = document.getElementById("wp-style-dark");
       const creamBtn = document.getElementById("wp-style-cream");
       const heartsBtn = document.getElementById("wp-style-hearts");
-      canvas.classList.remove("wallpaper-pattern", "wallpaper-cream", "wallpaper-hearts");
-      darkBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
-      creamBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
-      heartsBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
+      const photo1Btn = document.getElementById("wp-style-photo1");
+      const photo2Btn = document.getElementById("wp-style-photo2");
+      canvas.classList.remove("wallpaper-pattern", "wallpaper-cream", "wallpaper-hearts", "wallpaper-photo-1", "wallpaper-photo-2");
+      [darkBtn, creamBtn, heartsBtn, photo1Btn, photo2Btn].forEach(b => {
+        b.className = "text-xs font-medium px-2.5 py-1 rounded-full card";
+      });
 
       if (state.wpStyle === "dark") {
         canvas.classList.add("wallpaper-pattern");
@@ -535,10 +553,18 @@
         canvas.classList.add("wallpaper-cream");
         canvas.style.color = "#1b2a26";
         creamBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
-      } else {
+      } else if (state.wpStyle === "hearts") {
         canvas.classList.add("wallpaper-hearts");
         canvas.style.color = "#5c1324";
         heartsBtn.className = "text-xs font-medium px-2.5 py-1 rounded-full bg-rose-600 text-white";
+      } else if (state.wpStyle === "photo1") {
+        canvas.classList.add("wallpaper-photo-1");
+        canvas.style.color = "#ffffff";
+        photo1Btn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
+      } else {
+        canvas.classList.add("wallpaper-photo-2");
+        canvas.style.color = "#ffffff";
+        photo2Btn.className = "text-xs font-medium px-2.5 py-1 rounded-full accent-bg";
       }
     }
 
@@ -688,12 +714,101 @@
       }
     }
 
+    function drawHadithOverlayAndSave(ctx, canvas, h, isPhoto) {
+      const fg = (state.wpStyle === "dark" || isPhoto) ? "#ffffff" : (state.wpStyle === "cream" ? "#1b2a26" : "#5c1324");
+      const gold = (state.wpStyle === "dark" || isPhoto) ? "#f3d58d" : (state.wpStyle === "cream" ? "#9c7633" : "#b91c1c");
+
+      ctx.strokeStyle = (state.wpStyle === "dark" || isPhoto) ? "rgba(255,255,255,0.45)" : (state.wpStyle === "cream" ? "rgba(15,61,50,0.22)" : "rgba(185,28,28,0.28)");
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(470, 740);
+      ctx.lineTo(610, 740);
+      ctx.stroke();
+
+      if (isPhoto) {
+        ctx.shadowColor = "rgba(0,0,0,0.55)";
+        ctx.shadowBlur = 14;
+      }
+
+      ctx.fillStyle = fg;
+      ctx.font = "500 54px Georgia, serif";
+      ctx.textAlign = "center";
+
+      const words = `“${h.text}”`.split(" ");
+      const lines = [];
+      let line = "";
+      const maxWidth = 820;
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+
+      const lineHeight = 84;
+      let y = 960 - ((lines.length - 1) * lineHeight) / 2;
+      for (const l of lines) {
+        ctx.fillText(l, 540, y);
+        y += lineHeight;
+      }
+
+      ctx.fillStyle = gold;
+      ctx.font = "500 32px Inter, Arial, sans-serif";
+      ctx.fillText(h.source, 540, y + 60);
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = (state.wpStyle === "dark" || isPhoto) ? "rgba(255,255,255,0.65)" : "rgba(27,42,38,0.45)";
+      ctx.font = "400 28px Inter, Arial, sans-serif";
+      ctx.fillText(`${state.hadithIndex + 1} / ${HADITHS.length}`, 540, 1780);
+
+      try {
+        const link = document.createElement("a");
+        link.download = `hadis-${String(state.hadithIndex + 1).padStart(2, "0")}.png`;
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`hadis-${String(state.hadithIndex + 1).padStart(2, "0")}.png indirildi`);
+      } catch (e) {
+        showToast("Görsel dışa aktarılamadı");
+      }
+    }
+
     function downloadWallpaperPng() {
       const h = HADITHS[state.hadithIndex];
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1920;
       const ctx = canvas.getContext("2d");
+
+      if (state.wpStyle === "photo1" || state.wpStyle === "photo2") {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+          const sw = canvas.width / scale;
+          const sh = canvas.height / scale;
+          const sx = (img.width - sw) / 2;
+          const sy = (img.height - sh) * 0.35;
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+          const ov = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          ov.addColorStop(0, "rgba(10, 18, 16, 0.55)");
+          ov.addColorStop(0.45, "rgba(10, 18, 16, 0.42)");
+          ov.addColorStop(1, "rgba(10, 18, 16, 0.68)");
+          ctx.fillStyle = ov;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          drawHadithOverlayAndSave(ctx, canvas, h, true);
+        };
+        img.onerror = () => {
+          showToast("Fotoğraf yüklenemedi");
+        };
+        img.src = state.wpStyle === "photo1" ? "bg-1.jpg" : "bg-2.jpg";
+        return;
+      }
 
       const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
       if (state.wpStyle === "dark") {
@@ -735,57 +850,7 @@
         }
       }
 
-      const fg = state.wpStyle === "dark" ? "#f4efe4" : (state.wpStyle === "cream" ? "#1b2a26" : "#5c1324");
-      const gold = state.wpStyle === "dark" ? "#d4b068" : (state.wpStyle === "cream" ? "#9c7633" : "#b91c1c");
-
-      ctx.strokeStyle = state.wpStyle === "dark" ? "rgba(212,176,104,0.35)" : (state.wpStyle === "cream" ? "rgba(15,61,50,0.22)" : "rgba(185,28,28,0.28)");
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(470, 740);
-      ctx.lineTo(610, 740);
-      ctx.stroke();
-
-      ctx.fillStyle = fg;
-      ctx.font = "500 54px Georgia, serif";
-      ctx.textAlign = "center";
-
-      const words = `“${h.text}”`.split(" ");
-      const lines = [];
-      let line = "";
-      const maxWidth = 820;
-      for (const word of words) {
-        const test = line ? `${line} ${word}` : word;
-        if (ctx.measureText(test).width > maxWidth) {
-          lines.push(line);
-          line = word;
-        } else {
-          line = test;
-        }
-      }
-      if (line) lines.push(line);
-
-      const lineHeight = 84;
-      let y = 960 - ((lines.length - 1) * lineHeight) / 2;
-      for (const l of lines) {
-        ctx.fillText(l, 540, y);
-        y += lineHeight;
-      }
-
-      ctx.fillStyle = gold;
-      ctx.font = "500 32px Inter, Arial, sans-serif";
-      ctx.fillText(h.source, 540, y + 60);
-
-      ctx.fillStyle = state.wpStyle === "dark" ? "rgba(244,239,228,0.45)" : "rgba(27,42,38,0.45)";
-      ctx.font = "400 28px Inter, Arial, sans-serif";
-      ctx.fillText(`${state.hadithIndex + 1} / ${HADITHS.length}`, 540, 1780);
-
-      const link = document.createElement("a");
-      link.download = `hadis-${String(state.hadithIndex + 1).padStart(2, "0")}.png`;
-      link.href = canvas.toDataURL("image/png");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast(`hadis-${String(state.hadithIndex + 1).padStart(2, "0")}.png indirildi`);
+      drawHadithOverlayAndSave(ctx, canvas, h, false);
     }
 
     function switchTab(tab) {
@@ -828,6 +893,8 @@
     document.getElementById("wp-style-dark").addEventListener("click", () => { state.wpStyle = "dark"; storageSet("vh_wp_style", "dark"); renderWallpaperStyle(); });
     document.getElementById("wp-style-cream").addEventListener("click", () => { state.wpStyle = "cream"; storageSet("vh_wp_style", "cream"); renderWallpaperStyle(); });
     document.getElementById("wp-style-hearts").addEventListener("click", () => { state.wpStyle = "hearts"; storageSet("vh_wp_style", "hearts"); renderWallpaperStyle(); });
+    document.getElementById("wp-style-photo1").addEventListener("click", () => { state.wpStyle = "photo1"; storageSet("vh_wp_style", "photo1"); renderWallpaperStyle(); });
+    document.getElementById("wp-style-photo2").addEventListener("click", () => { state.wpStyle = "photo2"; storageSet("vh_wp_style", "photo2"); renderWallpaperStyle(); });
 
     document.getElementById("test-sound-btn").addEventListener("click", () => {
       playChime("alert");
